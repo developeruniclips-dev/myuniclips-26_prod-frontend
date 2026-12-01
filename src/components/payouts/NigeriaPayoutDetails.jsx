@@ -4,7 +4,7 @@ import {bankApi,bankError} from './bankApi';
 import RecentAuthentication from './RecentAuthentication';
 import './payouts.css';
 
-export default function NigeriaPayoutDetails({token}){
+export default function NigeriaPayoutDetails({token,replacementCaseId}){
  const api=useMemo(()=>bankApi(token),[token]);
  const [data,setData]=useState(null),[banks,setBanks]=useState([]),[open,setOpen]=useState(false);
  const [proof,setProof]=useState(''),[bank,setBank]=useState(''),[number,setNumber]=useState('');
@@ -30,10 +30,10 @@ export default function NigeriaPayoutDetails({token}){
    {data.destination?<><p><strong>{data.destination.bankName}</strong> · Account ending {data.destination.accountLast4} · {data.destination.accountNameMasked}</p><p>Your payout account is registered. If you need help with these details, <Link to="/support">contact support</Link>.</p></>:<p>No payout bank account registered.</p>}
    {data.recipientReview&&<p role="alert">An earlier recipient registration needs review. Please <Link to="/support">contact support</Link> rather than submitting again. Earnings remain held.</p>}
    {data.notificationPending&&<p role="status">Your confirmation email is pending delivery to your account email.</p>}
-   {!data.destination&&!data.recipientReview&&!open&&<button disabled={busy} onClick={()=>act(async()=>{setBanks(await api('/banks'));setOpen(true);})}>Add payout bank account</button>}
+   {(!data.destination||replacementCaseId)&&!data.recipientReview&&!open&&<button disabled={busy} onClick={()=>act(async()=>{setBanks(await api('/banks'));setOpen(true);})}>{replacementCaseId?'Proceed with approved support-case verification':'Add payout bank account'}</button>}
    {open&&!data.destination&&!data.recipientReview&&<div>
-    {!proof?<RecentAuthentication api={api} purpose="setup" onReady={setProof}/>:!resolved?<form onSubmit={e=>{
-     e.preventDefault();act(async()=>{setResolved(await api('/resolve',{bankCode:bank,accountNumber:number,proof}));setNumber('');});
+    {!proof?<RecentAuthentication api={api} purpose="setup" target={replacementCaseId||''} onReady={setProof}/>:!resolved?<form onSubmit={e=>{
+     e.preventDefault();act(async()=>{setResolved(await api('/resolve',{bankCode:bank,accountNumber:number,proof,...(replacementCaseId?{replacementCaseId}:{})}));setNumber('');});
     }}>
      <label>Nigerian bank<select required value={bank} onChange={e=>setBank(e.target.value)}><option value="">Select your bank</option>{banks.map(b=><option key={b.code} value={b.code}>{b.name}</option>)}</select></label>
      <label>Account number<input required inputMode="numeric" autoComplete="off" pattern="[0-9]{10}" maxLength={10} value={number} onChange={e=>setNumber(e.target.value.replace(/\D/g,''))}/></label>
@@ -43,7 +43,7 @@ export default function NigeriaPayoutDetails({token}){
      <h4>Confirm your payout destination</h4><p>{resolved.bankName}<br/><strong>{resolved.accountName}</strong><br/>Account ending {resolved.accountLast4}</p>
      <label className="bank-check"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>I confirm that I want to use this account to receive UniClips payouts.</label>
      <button disabled={busy||!confirmed} onClick={()=>act(async()=>{
-      await api('/confirm',{proof,challengeId:resolved.challengeId,confirmation:'USE THIS ACCOUNT FOR UNICLIPS PAYOUTS'});
+      await api('/confirm',{proof,challengeId:resolved.challengeId,...(replacementCaseId?{replacementCaseId}:{}),confirmation:'USE THIS ACCOUNT FOR UNICLIPS PAYOUTS'});
       close();setNotice('Payout account saved. A confirmation email is being sent to your account email. Earnings remain held.');await refresh();
      })}>Confirm payout account</button>
     </div>}

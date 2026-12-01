@@ -1,3 +1,4 @@
+import {useLearningProgress} from '../utils/useLearningProgress.jsx';
 import {paymentPrice,checkoutAllowed,checkoutBody,hostedRedirect,paymentLabel,paystackStatus,checkoutRequestKey} from '../utils/coursePayments.mjs';
 import { pagedGet } from '../utils/pagedCollection.mjs';
 // src/pages/CourseDetail.jsx
@@ -158,16 +159,12 @@ function CourseDetail() {
   const [payment,setPayment]=useState(null);
   const bundlePrice=payment?.amountMinor==null?null:payment.amountMinor/100;
   const [playingVideo, setPlayingVideo] = useState(null); // Video playing in-page
-  const [savedProgress, setSavedProgress] = useState(0);
   const [scholarId, setScholarId] = useState(urlScholarId); // Track actual scholarId
   const [paymentMessage, setPaymentMessage] = useState(null);
   const paystackRequest=useRef(0);
   const [verifiedRefresh,setVerifiedRefresh]=useState(0);
   const iframeRef = useRef(null);
-  const playerRef = useRef(null);
   const videoPlayerRef = useRef(null); // Reference to video player card for scrolling
-  const progressIntervalRef = useRef(null);
-  const hasSeekRef = useRef(false); // Track if we've already seeked to saved position
 
   const reconcilePaystack=useCallback(async()=>{
     const orderId=searchParams.get('order');if(!user?.token||!orderId||!/^[a-f0-9-]{36}$/.test(orderId))return;
@@ -313,139 +310,7 @@ function CourseDetail() {
     checkLibrary();
   }, [user, subjectId, scholarId]);
 
-  // Load saved progress when video changes
-  useEffect(() => {
-    if (!user || !playingVideo) {
-      setSavedProgress(0);
-      return;
-    }
-
-    const loadProgress = async () => {
-      try {
-        const res = await pagedGet(axios,
-          `${import.meta.env.VITE_API_URL || "http://localhost:3001/api"}/library/video-progress`,
-          {
-            params: { videoId: playingVideo.id },
-            headers: { Authorization: `Bearer ${user.token}` }
-          }
-        );
-        if (res.data.progressSeconds > 0) {
-          setSavedProgress(res.data.progressSeconds);
-        } else {
-          setSavedProgress(0);
-        }
-      } catch (err) {
-        console.error("Error loading progress:");
-        setSavedProgress(0);
-      }
-    };
-
-    loadProgress();
-  }, [user, playingVideo]);
-
-  // Reset seek flag when video changes
-  useEffect(() => {
-    hasSeekRef.current = false;
-  }, [playingVideo]);
-
-  // Seek to saved progress when it loads
-  useEffect(() => {
-    if (playerRef.current && savedProgress > 0 && !hasSeekRef.current) {
-      playerRef.current.setCurrentTime(savedProgress).catch(()=>console.error('Player seek failed'));
-      hasSeekRef.current = true;
-    }
-  }, [savedProgress]);
-
-  // Initialize Vimeo Player and track progress
-  useEffect(() => {
-    if (!user || !playingVideo || !iframeRef.current) return;
-
-    const initializePlayer = () => {
-      if (window.Vimeo && iframeRef.current) {
-        const player = new window.Vimeo.Player(iframeRef.current);
-        playerRef.current = player;
-
-        // Save progress every 10 seconds while playing
-        player.on('play', () => {
-          if (progressIntervalRef.current) clearInterval(progressIntervalRef.current);
-          progressIntervalRef.current = setInterval(async () => {
-            try {
-              const currentTime = await player.getCurrentTime();
-              if (user && playingVideo) {
-                await axios.post(
-                  `${import.meta.env.VITE_API_URL || "http://localhost:3001/api"}/library/save-progress`,
-                  { videoId: playingVideo.id, progressSeconds: Math.floor(currentTime) },
-                  { headers: { Authorization: `Bearer ${user.token}` } }
-                );
-              }
-            } catch (err) {
-              console.error("Error saving progress:");
-            }
-          }, 10000);
-        });
-
-        // Save progress on pause
-        player.on('pause', async () => {
-          if (progressIntervalRef.current) clearInterval(progressIntervalRef.current);
-          try {
-            const currentTime = await player.getCurrentTime();
-            if (user && playingVideo) {
-              await axios.post(
-                `${import.meta.env.VITE_API_URL || "http://localhost:3001/api"}/library/save-progress`,
-                { videoId: playingVideo.id, progressSeconds: Math.floor(currentTime) },
-                { headers: { Authorization: `Bearer ${user.token}` } }
-              );
-            }
-          } catch (err) {
-            console.error("Error saving progress:");
-          }
-        });
-
-        // Mark as watched when video ends
-        player.on('ended', async () => {
-          if (progressIntervalRef.current) clearInterval(progressIntervalRef.current);
-          try {
-            await axios.post(
-              `${import.meta.env.VITE_API_URL || "http://localhost:3001/api"}/library/mark-watched`,
-              { videoId: playingVideo.id },
-              { headers: { Authorization: `Bearer ${user.token}` } }
-            );
-          } catch (err) {
-            console.error("Error marking video as watched:");
-          }
-        });
-      }
-    };
-
-    // Load Vimeo Player API
-    if (!window.Vimeo) {
-      const script = document.createElement('script');
-      script.src = 'https://player.vimeo.com/api/player.js';
-      script.async = true;
-      script.onload = initializePlayer;
-      document.body.appendChild(script);
-    } else {
-      initializePlayer();
-    }
-
-    // Cleanup
-    return () => {
-      if (progressIntervalRef.current) clearInterval(progressIntervalRef.current);
-      if (playerRef.current) {
-        const currentVideoId = playingVideo?.id;
-        playerRef.current.getCurrentTime().then(time => {
-          if (user && currentVideoId) {
-            axios.post(
-              `${import.meta.env.VITE_API_URL || "http://localhost:3001/api"}/library/save-progress`,
-              { videoId: currentVideoId, progressSeconds: Math.floor(time) },
-              { headers: { Authorization: `Bearer ${user.token}` } }
-            ).catch(() => {});
-          }
-        }).catch(() => {});
-        playerRef.current = null;
-      }
-    };
-  }, [user, playingVideo]);
+  const {savedProgress,progressStatus}=useLearningProgress({iframeRef,videoId:playingVideo?.id,token:user?.token,enabled:!!playingVideo,initialProgress:playingVideo?.progress,api:import.meta.env.VITE_API_URL || 'http://localhost:3001/api',client:axios});
 
   const handleAddToLibrary = async () => {
     if (!user) {
@@ -787,7 +652,8 @@ function CourseDetail() {
                   </Button>
                 </Card.Header>
                 <Card.Body className="p-0">
-                  <div style={{ position: 'relative', paddingBottom: '56.25%', height: 0 }}>
+                  {progressStatus && <Alert variant="warning">{progressStatus}</Alert>}
+              <div style={{ position: 'relative', paddingBottom: '56.25%', height: 0 }}>
                     <iframe
                       ref={iframeRef}
                       src={playingVideo.player_url}

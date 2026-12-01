@@ -14,7 +14,7 @@ globalThis.PAYMENT_FIXTURE_USER={id:11,token:'synthetic-offline-session'};
 await build({stdin:{contents:"export {default as CourseDetail} from './src/pages/CourseDetail.jsx';export {default as ScholarEarnings} from './src/pages/dashboard/components/ScholarEarnings.jsx';export {default as PurchaseHistory} from './src/pages/dashboard/components/PurchaseHistory.jsx';export {Finance} from './src/pages/operations/FinanceSystem.jsx';",resolveDir:process.cwd(),loader:'jsx'},outfile:artifact,bundle:true,platform:'node',format:'cjs',packages:'external',jsx:'automatic',define:{'import.meta.env.VITE_API_URL':JSON.stringify('http://localhost:3001/api')},loader:{'.css':'empty','.png':'dataurl','.jpg':'dataurl'},plugins:[{name:'inert-auth-and-seo',setup(b){b.onResolve({filter:/context\/temp$/},()=>({path:'auth',namespace:'fixture'}));b.onResolve({filter:/components\/SEO$/},()=>({path:'seo',namespace:'fixture'}));b.onLoad({filter:/.*/,namespace:'fixture'},a=>({loader:'jsx',resolveDir:process.cwd(),contents:a.path==='auth'?"export function useAuth(){return {user:globalThis.PAYMENT_FIXTURE_USER};}":"export function CourseDetailSEO(){return null;}"}));}}]});
 const {CourseDetail,ScholarEarnings,PurchaseHistory,Finance}=createRequire(import.meta.url)(artifact);
 const originalGet=axios.get,originalPost=axios.post,originalRequest=axios.request,originalFetch=globalThis.fetch;
-beforeEach(()=>{axios.request=async config=>{assert.equal(new URL(config.url).pathname,'/api/scholar-payout-details/status');return {data:{enabled:false}};};});
+beforeEach(()=>{globalThis.fetch=async()=>({ok:false,json:async()=>({message:'Synthetic payout feature disabled'})});axios.request=async config=>{assert.equal(new URL(config.url).pathname,'/api/scholar-payout-details/status');return {data:{enabled:false}};};});
 afterEach(()=>{cleanup();axios.get=originalGet;axios.post=originalPost;axios.request=originalRequest;globalThis.fetch=originalFetch;});
 function courseFixture(payment){const video={id:1,subject_id:123,scholar_user_id:7,approved:1,sequence_index:1,is_free:1,is_first_preview:1,title:'Preview',subject_name:'Synthetic Course',scholar_fname:'Synthetic',scholar_lname:'Scholar',payment};let posts=0;
  axios.get=async(url)=>{const p=new URL(url).pathname;if(p.endsWith('/videos/all-videos')||p.endsWith('/videos/courses/123/7'))return {data:{videos:[video]}};if(p.endsWith('/course-payments/offering'))return {data:{payment}};if(p.endsWith('/purchases/subject/check'))return {data:{hasPurchased:false,hasEverPurchased:false}};if(p.endsWith('/library/check'))return {data:{inLibrary:false}};throw Error('Unexpected offline GET '+p);};axios.post=async()=>{posts++;throw Error('No provider initiation allowed');};
@@ -39,6 +39,21 @@ test('authorized Live pilot is labelled as real money and does not initialize be
  fireEvent.click(await screen.findByRole('button',{name:/Unlock Full Course.*Paystack Live/}));
  fireEvent.click(await screen.findByRole('button',{name:/Proceed to Paystack Live Checkout/}));
  await screen.findByText(/this checkout charges real money through Paystack/);assert.equal(posts(),0);assert.equal(screen.queryByText(/Authorized Paystack test checkout only/),null);
+});
+
+test('commercial Live checkout supports an ordinary learner and requires explicit terms acceptance before initialization',async()=>{
+ const posts=courseFixture({provider:'paystack',currency:'NGN',amountMinor:150000,checkoutEnabled:true,checkoutMode:'live',rollout:'public-commercial-v1',contextVersion:'ng'});
+ fireEvent.click(await screen.findByRole('button',{name:/Unlock Full Course.*Paystack Live/}));
+ fireEvent.click(await screen.findByRole('button',{name:/Proceed to Paystack Live Checkout/}));
+ await screen.findByText(/Live course checkout: this payment charges real money through Paystack/);
+ assert.equal(screen.queryByText(/Owner-authorized Live pilot/),null);
+ assert.equal(posts(),0);
+ const accept=screen.getByRole('button',{name:'Accept & Proceed to Payment'});
+ assert.equal(accept.disabled,true);
+ fireEvent.click(accept);assert.equal(posts(),0);
+ fireEvent.click(screen.getByRole('checkbox'));
+ assert.equal(accept.disabled,false);
+ fireEvent.click(accept);await waitFor(()=>assert.equal(posts(),1));
 });
 
 test('Paystack return reconciles through authenticated backend and retains a pending state instead of trusting URL success',async()=>{
@@ -84,22 +99,22 @@ test('fulfilled payment does not override a current course response denying acti
 });
 
 test('held Nigerian earnings are separate from EUR and expose no Stripe payout control',()=>{
- render(h(ScholarEarnings,{countryCode:'NG',token:'synthetic',stripe:null,data:{summary:{currency:'EUR',totalSales:0},breakdowns:[{entity:'UNICLIPS_NIGERIA_LIMITED',provider:'paystack',currency:'NGN',scholarMinor:75000,recordedGrossMinor:150000,unreconciledSales:0}],salesByCourse:[],payoutHistory:[]}}));
- assert.match(document.body.textContent,/NGN.*paystack/);assert.match(document.body.textContent,/Held.*no automatic payouts/);assert.equal(screen.queryByRole('button',{name:/Stripe/}),null);
+ render(h(MemoryRouter,null,h(ScholarEarnings,{countryCode:'NG',token:'synthetic',stripe:null,data:{summary:{currency:'EUR',totalSales:0},breakdowns:[{entity:'UNICLIPS_NIGERIA_LIMITED',provider:'paystack',currency:'NGN',scholarMinor:75000,recordedGrossMinor:150000,unreconciledSales:0}],salesByCourse:[],payoutHistory:[]}})));
+ assert.match(document.body.textContent,/NGN.*paystack/);assert.match(document.body.textContent,/Original sale allocations/);assert.equal(screen.queryByRole('button',{name:/Stripe/}),null);
 });
 
 test('existing Stripe account management survives an academic country change without enabling NG payouts',()=>{
- render(h(ScholarEarnings,{countryCode:'NG',token:'synthetic',stripe:{connected:true,onboardingComplete:true},data:{summary:{currency:'EUR',totalSales:0},breakdowns:[{entity:'UNICLIPS_NIGERIA_LIMITED',provider:'paystack',currency:'NGN',scholarMinor:75000,recordedGrossMinor:150000,unreconciledSales:0}],salesByCourse:[],payoutHistory:[]}}));
- assert.ok(screen.getByRole('button',{name:'Manage Stripe account'}));assert.match(document.body.textContent,/Held.*no automatic payouts/);assert.equal(screen.queryByRole('button',{name:/Release|Paystack/}),null);
+ render(h(MemoryRouter,null,h(ScholarEarnings,{countryCode:'NG',token:'synthetic',stripe:{connected:true,onboardingComplete:true},data:{summary:{currency:'EUR',totalSales:0},breakdowns:[{entity:'UNICLIPS_NIGERIA_LIMITED',provider:'paystack',currency:'NGN',scholarMinor:75000,recordedGrossMinor:150000,unreconciledSales:0}],salesByCourse:[],payoutHistory:[]}})));
+ assert.ok(screen.getByRole('button',{name:'Manage Stripe account'}));assert.match(document.body.textContent,/Original sale allocations/);assert.equal(screen.queryByRole('button',{name:/Release|Paystack/}),null);
 });
 
 test('Nigerian Scholar onboarding explains held allocations without requiring a merchant account',()=>{
- render(h(ScholarEarnings,{countryCode:'NG',token:'synthetic',stripe:null,data:{summary:{currency:'EUR',totalSales:0},breakdowns:[],salesByCourse:[],payoutHistory:[]}}));
- assert.match(document.body.textContent,/do not need a Stripe or Paystack merchant account/);assert.match(document.body.textContent,/automatic payouts are not enabled/);assert.match(document.body.textContent,/Optional until payout/);assert.equal(screen.queryByRole('button',{name:/Connect.*Stripe/}),null);
+ render(h(MemoryRouter,null,h(ScholarEarnings,{countryCode:'NG',token:'synthetic',stripe:null,data:{summary:{currency:'EUR',totalSales:0},breakdowns:[],salesByCourse:[],payoutHistory:[]}})));
+ assert.match(document.body.textContent,/do not need a Stripe or Paystack merchant account/);assert.match(document.body.textContent,/Nigerian payouts require manual authorization/);assert.match(document.body.textContent,/Optional until payout/);assert.equal(screen.queryByRole('button',{name:/Connect.*Stripe/}),null);
 });
 
 test('Finnish Scholar retains Stripe connection onboarding without Nigerian hold messaging',()=>{
- render(h(ScholarEarnings,{countryCode:'FI',token:'synthetic',stripe:{connected:false,onboardingComplete:false},data:{summary:{currency:'EUR',totalSales:0},breakdowns:[],salesByCourse:[],payoutHistory:[]}}));
+ render(h(MemoryRouter,null,h(ScholarEarnings,{countryCode:'FI',token:'synthetic',stripe:{connected:false,onboardingComplete:false},data:{summary:{currency:'EUR',totalSales:0},breakdowns:[],salesByCourse:[],payoutHistory:[]}})));
  assert.ok(screen.getByRole('button',{name:'Connect with Stripe'}));assert.doesNotMatch(document.body.textContent,/automatic payouts and bank onboarding are not enabled/);
 });
 test('owned purchase receipt uses recorded NGN amount/provider, never the current EUR course price',async()=>{

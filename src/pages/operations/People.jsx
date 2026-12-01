@@ -1,3 +1,4 @@
+import NigeriaFinance from './NigeriaFinance';
 import { useState } from 'react';
 import { Badge, ConfirmAction, date, formatMoney, Form, Notice, Pager, query, Search, Subnav, Table, useApi, useResource } from './common';
 import Cases from './Cases';
@@ -35,7 +36,7 @@ export function TransactionTable({ rows }) {
 export function Transactions() {
   const [page, setPage] = useState(1), [q, setQ] = useState(''), [currency, setCurrency] = useState('');
   const resource = useResource(`/operations/transactions?${query({ page, q, currency })}`);
-  return <><h2>Transactions</h2><p>Observation only. A recorded legacy purchase is not proof of a reconciled provider payment. Escalate financial intervention through Support → Escalations.</p><div className="ops-filters"><Search placeholder="Search reference, email or course" onSearch={v => { setQ(v); setPage(1); }} /><input aria-label="Currency" placeholder="Currency, e.g. EUR" maxLength={3} value={currency} onChange={e => { setCurrency(e.target.value.toUpperCase()); setPage(1); }} /></div><Notice {...resource}><PaymentAvailability data={resource.data} /><TransactionTable rows={resource.data?.rows} /><Pager data={resource.data} setPage={setPage} /></Notice></>;
+  return <><NigeriaFinance/><h2>Transactions</h2><p>Observation only. A recorded legacy purchase is not proof of a reconciled provider payment. Escalate financial intervention through Support → Escalations.</p><div className="ops-filters"><Search placeholder="Search reference, email or course" onSearch={v => { setQ(v); setPage(1); }} /><input aria-label="Currency" placeholder="Currency, e.g. EUR" maxLength={3} value={currency} onChange={e => { setCurrency(e.target.value.toUpperCase()); setPage(1); }} /></div><Notice {...resource}><PaymentAvailability data={resource.data} /><TransactionTable rows={resource.data?.rows} /><Pager data={resource.data} setPage={setPage} /></Notice></>;
 }
 
 function PaymentAvailability({ data }) { return data?.phase2aAvailable === false ? <p role="status" className="ops-empty">{data.message}</p> : null; }

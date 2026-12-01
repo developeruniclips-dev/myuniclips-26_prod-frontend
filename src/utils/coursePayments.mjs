@@ -1,7 +1,7 @@
 // Display the server's decision. Never infer a provider from browser location.
 export function validPayment(p){return !!p&&['EUR','NGN'].includes(p.currency)&&Number.isSafeInteger(p.amountMinor)&&p.amountMinor>0&&((p.provider==='stripe'&&p.currency==='EUR')||(p.provider==='paystack'&&p.currency==='NGN'));}
 export function paymentPrice(p,locale){return validPayment(p)?new Intl.NumberFormat(locale,{style:'currency',currency:p.currency}).format(p.amountMinor/100):'Price unavailable';}
-export function checkoutAllowed(p){return validPayment(p)&&(p.provider==='stripe'||p.provider==='paystack'&&(p.checkoutMode==='test'||p.checkoutMode==='live'&&p.rollout==='owner-live-pilot-v1'))&&p.checkoutEnabled===true&&typeof p.contextVersion==='string';}
+export function checkoutAllowed(p){return validPayment(p)&&(p.provider==='stripe'||p.provider==='paystack'&&(p.checkoutMode==='test'||p.checkoutMode==='live'&&['owner-live-pilot-v1','public-commercial-v1'].includes(p.rollout)))&&p.checkoutEnabled===true&&typeof p.contextVersion==='string';}
 export function paymentLabel(p){return validPayment(p)?`${paymentPrice(p)} · ${p.provider==='paystack'?'Paystack':'Stripe'}${checkoutAllowed(p)?'':' · Checkout unavailable'}`:'Checkout unavailable';}
 export function checkoutBody(subjectId,scholarId,p){if(!checkoutAllowed(p))throw Error('Checkout unavailable');return {subjectId:Number(subjectId),scholarId:Number(scholarId),contextVersion:p.contextVersion};}
 export function stripeRedirect(url){try{const u=new URL(url);return u.protocol==='https:'&&u.hostname==='checkout.stripe.com'&&!u.username&&!u.password&&!u.port?u.href:null;}catch{return null;}}

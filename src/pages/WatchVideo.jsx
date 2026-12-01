@@ -1,3 +1,4 @@
+import {useLearningProgress} from '../utils/useLearningProgress.jsx';
 import { pagedGet } from '../utils/pagedCollection.mjs';
 // src/pages/WatchVideo.jsx
 import React, { useState, useEffect, useRef, useCallback } from "react";
@@ -21,13 +22,10 @@ function WatchVideo() {
   const [hasPurchasedBundle, setHasPurchasedBundle] = useState(false);
   const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
   const [bundlePrice, setBundlePrice] = useState(DEFAULT_BUNDLE_PRICE);
-  const [savedProgress, setSavedProgress] = useState(0);
   const iframeRef = useRef(null);
-  const playerRef = useRef(null);
-  const progressIntervalRef = useRef(null);
 
   useEffect(() => {
-    const controller=new AbortController();setVideo(null);setPlayback(null);setPlaybackError('');setHasPurchasedBundle(false);setSavedProgress(0);
+    const controller=new AbortController();setVideo(null);setPlayback(null);setPlaybackError('');setHasPurchasedBundle(false);
     const fetchVideos = async () => {
       try {
         const res = await pagedGet(axios,`${import.meta.env.VITE_API_URL || "http://localhost:3001/api"}/videos/all-videos`,{signal:controller.signal});
@@ -86,115 +84,7 @@ function WatchVideo() {
     checkBundlePurchase();
   }, [user, video]);
 
-  // Save progress function
-  const saveProgress = useCallback(async (seconds) => {
-    if (!user || !video) return;
-    try {
-      await axios.post(
-        `${import.meta.env.VITE_API_URL || "http://localhost:3001/api"}/library/save-progress`,
-        { videoId: parseInt(id), progressSeconds: Math.floor(seconds) },
-        { headers: { Authorization: `Bearer ${user.token}` } }
-      );
-    } catch (err) {
-      console.error("Error saving progress:");
-    }
-  }, [user, video, id]);
-
-  // Load saved progress on mount
-  useEffect(() => {
-    if (!user || !video) return;
-    
-    const loadProgress = async () => {
-      try {
-        const res = await pagedGet(axios,
-          `${import.meta.env.VITE_API_URL || "http://localhost:3001/api"}/library/video-progress`,
-          { 
-            params: { videoId: parseInt(id) },
-            headers: { Authorization: `Bearer ${user.token}` } 
-          }
-        );
-        if (res.data.progressSeconds > 0) {
-          setSavedProgress(res.data.progressSeconds);
-        }
-      } catch (err) {
-        console.error("Error loading progress:");
-      }
-    };
-    
-    loadProgress();
-  }, [user, video, id]);
-
-  // Initialize Vimeo Player and track progress
-  useEffect(() => {
-    if (!user || !video || !iframeRef.current) return;
-    
-    // Can watch if first video (free) or has purchased bundle
-    const canWatch = !!playback;
-    if (!canWatch) return;
-
-    // Load Vimeo Player API
-    const script = document.createElement('script');
-    script.src = 'https://player.vimeo.com/api/player.js';
-    script.async = true;
-    
-    script.onload = () => {
-      if (window.Vimeo && iframeRef.current) {
-        const player = new window.Vimeo.Player(iframeRef.current);
-        playerRef.current = player;
-
-        // Resume from saved progress
-        if (savedProgress > 0) {
-          player.setCurrentTime(savedProgress).catch(()=>console.error('Player seek failed'));
-        }
-
-        // Save progress every 10 seconds while playing
-        player.on('play', () => {
-          if (progressIntervalRef.current) clearInterval(progressIntervalRef.current);
-          progressIntervalRef.current = setInterval(async () => {
-            const currentTime = await player.getCurrentTime();
-            saveProgress(currentTime);
-          }, 10000);
-        });
-
-        // Save progress on pause
-        player.on('pause', async () => {
-          if (progressIntervalRef.current) clearInterval(progressIntervalRef.current);
-          const currentTime = await player.getCurrentTime();
-          saveProgress(currentTime);
-        });
-
-        // Mark as watched when video ends
-        player.on('ended', async () => {
-          if (progressIntervalRef.current) clearInterval(progressIntervalRef.current);
-          try {
-            await axios.post(
-              `${import.meta.env.VITE_API_URL || "http://localhost:3001/api"}/library/mark-watched`,
-              { videoId: parseInt(id) },
-              { headers: { Authorization: `Bearer ${user.token}` } }
-            );
-          } catch (err) {
-            console.error("Error marking video as watched:");
-          }
-        });
-      }
-    };
-
-    document.body.appendChild(script);
-
-    // Cleanup
-    return () => {
-      if (progressIntervalRef.current) clearInterval(progressIntervalRef.current);
-      if (playerRef.current) {
-        playerRef.current.getCurrentTime().then(time => {
-          saveProgress(time);
-        }).catch(() => {});
-      }
-      const existingScript = document.querySelector('script[src="https://player.vimeo.com/api/player.js"]');
-      if (existingScript && existingScript.parentNode) {
-        // Don't remove the script as it might be used by other videos
-      }
-    };
-  }, [user, video, id, currentVideoIndex, hasPurchasedBundle, savedProgress, saveProgress,playback]);
+  const {savedProgress,progressStatus}=useLearningProgress({iframeRef,videoId:Number(id),token:user?.token,enabled:!!playback,initialProgress:playback?.progress,api:import.meta.env.VITE_API_URL || 'http://localhost:3001/api',client:axios});
 
   if (!video) return <Container className="my-5">{playbackError?<Alert variant="warning">{playbackError}</Alert>:'Loading...'}</Container>;
 
@@ -205,6 +95,7 @@ function WatchVideo() {
   return (
     <Container className="my-5">
       <Row>
+        {progressStatus && <Alert variant="warning">{progressStatus}</Alert>}
         {playbackError && <Alert variant="warning">{playbackError}</Alert>}
         <Col md={8}>
           {/* Show login prompt if not logged in and video is free */}

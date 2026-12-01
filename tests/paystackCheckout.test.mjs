@@ -24,3 +24,10 @@ test('checkout request identity persists per authenticated buyer/offering withou
  const entries=new Map(),storage={getItem:k=>entries.get(k),setItem:(k,v)=>entries.set(k,v)};
  const one=checkoutRequestKey(storage,1,10,20);assert.match(one,/^[a-f0-9-]{36}$/);assert.equal(checkoutRequestKey(storage,1,10,20),one);assert.notEqual(checkoutRequestKey(storage,2,10,20),one);assert.notEqual(checkoutRequestKey(storage,1,11,20),one);
 });
+
+test('commercial Live checkout accepts only an explicit server decision with the reviewed public marker',()=>{
+ const p={provider:'paystack',currency:'NGN',amountMinor:150000,contextVersion:'context',checkoutMode:'live',checkoutEnabled:true,rollout:'public-commercial-v1'};
+ assert.equal(checkoutAllowed(p),true);
+ for(const patch of [{rollout:'public'},{rollout:undefined},{checkoutEnabled:false},{contextVersion:undefined},{currency:'EUR'}])
+  assert.equal(checkoutAllowed({...p,...patch}),false);
+});

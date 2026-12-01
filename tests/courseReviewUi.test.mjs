@@ -66,6 +66,24 @@ test('SuperAdmin can explicitly hide and unhide an uploaded course without chang
  await screen.findByRole('button',{name:'Hide course'});assert.equal(queue[0].public_hidden,0);assert.equal(queue[0].visibility_revision,2);
 });
 test('ordinary Admin can inspect but has no hide or unhide action',async()=>{reset();render(h(CourseReviews,{owner:false}));await screen.findByRole('button',{name:'Inspect course'});assert.equal(screen.queryByRole('button',{name:'Hide course'}),null);assert.equal(screen.queryByRole('button',{name:'Unhide course'}),null);});
+
+test('existing Nigerian published course supports confirmed eligibility review without a visibility action or owner signature',async()=>{
+ reset();detail.workflow.state='PUBLISHED';detail.publicHidden=true;detail.canRecheckPaymentEligibility=true;
+ render(h(CourseReviews,{owner:false,offeringId:18}));
+ fireEvent.click(await screen.findByRole('button',{name:'Verify payment eligibility'}));
+ const dialog=await screen.findByRole('dialog',{name:'Verify payment eligibility'});
+ assert.match(dialog.textContent,/Existing purchases and public visibility stay unchanged/);
+ const confirm=within(dialog).getByRole('button',{name:'Confirm'});assert.equal(confirm.disabled,true);assert.equal(calls.filter(c=>c.method==='POST').length,0);
+ fireEvent.change(within(dialog).getByRole('textbox'),{target:{value:'PUBLISH COURSE 18'}});fireEvent.click(confirm);
+ await waitFor(()=>assert.equal(calls.filter(c=>c.p.endsWith('/publish')).length,1));
+ assert.equal(detail.publicHidden,true);assert.equal(calls.some(c=>c.p.endsWith('/visibility')),false);
+});
+
+test('published course without server eligibility-review capability exposes no activation action',async()=>{
+ reset();detail.workflow.state='PUBLISHED';detail.canRecheckPaymentEligibility=false;
+ render(h(CourseReviews,{owner:false,offeringId:18}));await screen.findByText(/Status:/);
+ assert.equal(screen.queryByRole('button',{name:'Verify payment eligibility'}),null);assert.equal(screen.queryByRole('button',{name:'Publish complete course'}),null);assert.equal(calls.filter(c=>c.method==='POST').length,0);
+});
 test('stale visibility remains an explicit error and is not retried',async()=>{reset();render(h(CourseReviews,{owner:true}));fireEvent.click(await screen.findByRole('button',{name:'Hide course'}));const dialog=await screen.findByRole('dialog',{name:'Hide course'});denied=true;fireEvent.click(within(dialog).getByRole('button',{name:'Hide course'}));await screen.findByRole('alert');assert.equal(calls.filter(c=>c.p.endsWith('/visibility')).length,1);assert.equal(queue[0].public_hidden,undefined);});
 function manage(){return render(h(MemoryRouter,{initialEntries:['/manage-course/10']},h(Routes,null,h(Route,{path:'/manage-course/:subjectId',element:h(ManageCourse)}))));}
 async function openSubmit(label='Submit Course for Review'){
