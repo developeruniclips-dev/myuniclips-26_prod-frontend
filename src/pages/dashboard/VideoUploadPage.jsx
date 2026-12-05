@@ -35,7 +35,8 @@ function VideoUploadPage() {
   const [videoCounts, setVideoCounts] = useState({});
   const [maxSequences, setMaxSequences] = useState({});
   const [error, setError] = useState("");
-  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(null);
+  const [legalOperation,setLegalOperation]=useState(()=>crypto.randomUUID());
   const [showTermsModal, setShowTermsModal] = useState(false);
   const [workflow,setWorkflow]=useState(null);
   useEffect(()=>{let active=true;setWorkflow(null);if(subjectId&&user?.token)axios.get(`${import.meta.env.VITE_API_URL||'http://localhost:3001/api'}/videos/scholar/courses/${subjectId}`,{headers:{Authorization:`Bearer ${user.token}`}}).then(r=>{if(active)setWorkflow(r.data);}).catch(()=>{if(active)setError('Unable to verify course editing permission. Refresh before uploading.');});return()=>{active=false;};},[subjectId,user?.token]);
@@ -100,6 +101,8 @@ function VideoUploadPage() {
   }, [subjectId, maxSequences]);
 
   const handleFileChange = (e) => {
+    setTermsAccepted(null);
+    setLegalOperation(crypto.randomUUID());
     setFile(null);
     const selectedFile = e.target.files[0];
     if (selectedFile) {
@@ -118,8 +121,8 @@ function VideoUploadPage() {
     }
   };
 
-  const handleTermsAccept = () => {
-    setTermsAccepted(true);
+  const handleTermsAccept = packet => {
+    setTermsAccepted(packet);
     setShowTermsModal(false);
   };
 
@@ -156,6 +159,7 @@ function VideoUploadPage() {
 
     try {
       const formData = new FormData();
+      formData.append('operationId',legalOperation);formData.append('legalAcceptance',JSON.stringify(termsAccepted));
       formData.append("video", file);
       formData.append("title", title);
       formData.append("description", description);
@@ -308,7 +312,7 @@ function VideoUploadPage() {
               <Form.Check
                 type="checkbox"
                 id="upload-scholar-terms-checkbox"
-                checked={termsAccepted}
+                checked={Boolean(termsAccepted)}
                 onChange={() => setShowTermsModal(true)}
                 label={
                   <span>
@@ -318,7 +322,7 @@ function VideoUploadPage() {
                       style={{ cursor: 'pointer', textDecoration: 'underline' }}
                       onClick={(e) => { e.preventDefault(); setShowTermsModal(true); }}
                     >
-                      Scholar Terms and Agreement
+                      Earnings and Payout Policy
                     </span>
                   </span>
                 }

@@ -24,7 +24,7 @@ import LoginPage from "./pages/login/LoginPage";
 import ForgotPassword from "./pages/login/ForgotPassword";
 import ResetPassword from "./pages/login/ResetPassword";
 import ProtectedRoute from "./components/ProtectedRoutes.jsx";
-import { AuthProvider } from "./context/temp";
+import { AuthProvider,useAuth } from "./context/temp";
 import RegisterPage from "./pages/RegUser.jsx";
 import ManageCourse from "./pages/dashboard/ManageCourse.jsx";
 import VideoUploadPage from "./pages/dashboard/VideoUploadPage.jsx";
@@ -39,6 +39,12 @@ import { HomeSEO, ScholarsSEO, CoursesSEO, AboutSEO, LoginSEO, LibrarySEO } from
 
 import { SupportPage } from './pages/operations/Workspace';
 
+import {useParams} from 'react-router-dom';
+function LegalRoute(){const {unused}=useParams();return <LegalPage id={['learner','scholar','earnings','cookies'].includes(unused)?unused:'privacy'}/>;}
+import {LegalPage,AcceptedAgreements} from './legal/LegalDocument';
+import CookiePreferences from './legal/CookiePreferences';
+import Withdrawal from './legal/Withdrawal';
+function AgreementHistory(){const {user}=useAuth();return <main className="container py-4"><AcceptedAgreements token={user.token}/></main>;}
 function App() {
   const location = useLocation();
   
@@ -74,7 +80,11 @@ function App() {
           <Route path="/scholar" element={<><ScholarsSEO /><ScholarPage /><Footer /></>} />
           <Route path="/teacher" element={<><CoursesSEO /><CoursePage /><Footer /></>} />
           <Route path="/aboutUs" element={<><AboutSEO /><AboutUs /><Footer /></>} />
-          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          <Route path="/privacy-policy" element={<LegalPage id="privacy" />} />
+          <Route path="/legal/:unused" element={<LegalRoute />} />
+          <Route path="/account-rules" element={<LegalPage id="learner" basic />} />
+          <Route path="/withdrawal" element={<Withdrawal />} />
+          <Route path="/agreements" element={<ProtectedRoute roles={["Learner","Scholar","Admin","SuperAdmin"]}><AgreementHistory /></ProtectedRoute>} />
 
           <Route
             path="/dashboard"
@@ -133,7 +143,7 @@ function App() {
           <Route path="/watch/:id" element={<ProtectedRoute roles={["Learner", "Scholar", "Admin", "SuperAdmin"]}><WatchVideo /></ProtectedRoute>} />
         </Routes>
       </div>
-    </AuthProvider>
+    <CookiePreferences /></AuthProvider>
   );
 }
 

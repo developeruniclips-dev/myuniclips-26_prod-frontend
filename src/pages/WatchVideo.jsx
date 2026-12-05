@@ -1,3 +1,4 @@
+import {privacyPlayer} from '../legal/cookies.mjs';
 import {useLearningProgress} from '../utils/useLearningProgress.jsx';
 import { pagedGet } from '../utils/pagedCollection.mjs';
 // src/pages/WatchVideo.jsx
@@ -123,7 +124,7 @@ function WatchVideo() {
                 <div style={{ padding: '56.25% 0 0 0', position: 'relative' }}>
                   <iframe
                     ref={iframeRef}
-                    src={playback.player_url}
+                    src={privacyPlayer(playback.player_url)||undefined}
                     frameBorder="0"
                     allow="autoplay; fullscreen; picture-in-picture; clipboard-write"
                     style={{

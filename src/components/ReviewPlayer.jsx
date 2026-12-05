@@ -1,3 +1,4 @@
+import {privacyPlayer} from '../legal/cookies.mjs';
 import {useEffect,useState} from 'react';
 import axios from 'axios';
 import {useAuth} from '../context/temp';
@@ -16,5 +17,5 @@ export default function ReviewPlayer({videoId,title}){
   setPollingStopped(false);setResult({state:'CONNECTING'});check();
   return()=>{active=false;controller.abort();clearTimeout(timer);};
  },[videoId,user.token,revision]);
- return <div><p role="status">{readinessMessage(result.state)}</p>{result.state==='PROCESSING'&&<p className="small text-muted">{pollingStopped?'Automatic checks are paused. Check again when you return, or contact support if preparation keeps taking too long.':'We’ll check again automatically while this preview stays open.'}</p>}{result.state==='READY'&&result.player?<iframe className="ops-video-player scholar-video-preview" src={result.player} title={`Review ${title}`} allow="fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:result.state!=='CONNECTING'&&<button className="btn btn-outline-primary btn-sm" type="button" onClick={()=>setRevision(n=>n+1)}>Check readiness again</button>}</div>;
+ return <div><p role="status">{readinessMessage(result.state)}</p>{result.state==='PROCESSING'&&<p className="small text-muted">{pollingStopped?'Automatic checks are paused. Check again when you return, or contact support if preparation keeps taking too long.':'We’ll check again automatically while this preview stays open.'}</p>}{result.state==='READY'&&result.player?<iframe className="ops-video-player scholar-video-preview" src={privacyPlayer(result.player)||undefined} title={`Review ${title}`} allow="fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>:result.state!=='CONNECTING'&&<button className="btn btn-outline-primary btn-sm" type="button" onClick={()=>setRevision(n=>n+1)}>Check readiness again</button>}</div>;
 }

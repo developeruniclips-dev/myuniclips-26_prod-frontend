@@ -1,3 +1,4 @@
+import {privacyPlayer} from '../legal/cookies.mjs';
 import {useLearningProgress} from '../utils/useLearningProgress.jsx';
 import {paymentPrice,checkoutAllowed,checkoutBody,hostedRedirect,paymentLabel,paystackStatus,checkoutRequestKey} from '../utils/coursePayments.mjs';
 import { pagedGet } from '../utils/pagedCollection.mjs';
@@ -22,10 +23,12 @@ function BundleCheckoutForm({ subjectId, scholarId, subjectName, payment, onSucc
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(null);
+  const purchaseOperation=useRef(crypto.randomUUID());
   const [showTermsModal, setShowTermsModal] = useState(false);
+  useEffect(()=>{setTermsAccepted(null);setShowTermsModal(false);purchaseOperation.current=crypto.randomUUID();},[subjectId,scholarId,payment?.contextVersion]);
 
-  const handleCheckout = async (acceptedNow = false) => {
+  const handleCheckout = async (acceptedNow = null) => {
     if (!checkoutAllowed(payment)) { setError('Checkout is unavailable for this offering.'); return; }
     if (!termsAccepted && !acceptedNow) {
       setShowTermsModal(true);
@@ -39,7 +42,7 @@ function BundleCheckoutForm({ subjectId, scholarId, subjectName, payment, onSucc
       // Create Stripe Checkout Session
       const { data } = await axios.post(
         `${import.meta.env.VITE_API_URL || "http://localhost:3001/api"}/course-payments/checkout`,
-        {...checkoutBody(subjectId,scholarId,payment),...(payment.provider==='paystack'?{idempotencyKey:checkoutRequestKey(window.sessionStorage,user.id,subjectId,scholarId)}:{})},
+        {...checkoutBody(subjectId,scholarId,payment),legalAcceptance:acceptedNow||termsAccepted,operationId:purchaseOperation.current,...(payment.provider==='paystack'?{idempotencyKey:checkoutRequestKey(window.sessionStorage,user.id,subjectId,scholarId)}:{})},
         { headers: { Authorization: `Bearer ${user.token}` } }
       );
 
@@ -55,11 +58,11 @@ function BundleCheckoutForm({ subjectId, scholarId, subjectName, payment, onSucc
     }
   };
 
-  const handleTermsAccept = () => {
-    setTermsAccepted(true);
+  const handleTermsAccept = packet => {
+    setTermsAccepted(packet);
     setShowTermsModal(false);
     // Auto-proceed after accepting terms
-    handleCheckout(true);
+    handleCheckout(packet);
   };
 
   return (
@@ -656,7 +659,7 @@ function CourseDetail() {
               <div style={{ position: 'relative', paddingBottom: '56.25%', height: 0 }}>
                     <iframe
                       ref={iframeRef}
-                      src={playingVideo.player_url}
+                      src={privacyPlayer(playingVideo.player_url)||undefined}
                       style={{
                         position: 'absolute',
                         top: 0,

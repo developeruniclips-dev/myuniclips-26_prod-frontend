@@ -1,0 +1,4 @@
+import React,{useEffect,useState} from 'react';
+const api=import.meta.env.VITE_API_URL||'http://localhost:3001/api';
+export function useMarketEntity(market){const [entity,setEntity]=useState(null);useEffect(()=>{setEntity(null);if(!market)return;const abort=new AbortController();fetch(`${api}/legal/entities/${encodeURIComponent(market)}`,{signal:abort.signal,cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(setEntity).catch(()=>setEntity(null));return()=>abort.abort();},[market]);return entity;}
+export function MarketEntity({entity}){return entity?<section><h3>Contracting entity</h3><p>{entity.name}<br/>{entity.address}<br/>Registration: {entity.registrationId}<br/>Course/application market: {entity.market}<br/><a href={`mailto:${entity.contact}`}>{entity.contact}</a></p></section>:<p role="alert">Verified contracting details are unavailable. Please try again before continuing.</p>;}

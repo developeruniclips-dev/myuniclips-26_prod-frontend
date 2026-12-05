@@ -4,17 +4,18 @@ import { useNavigate } from "react-router-dom";
 import { Container, Row, Col, Card, Form, Button, Modal } from "react-bootstrap";
 import axios from "axios";
 import teacher from "../assets/teacher.png";
-import LearnerTermsModal from "../components/terms/LearnerTermsModal";
+import {useLegalDocument} from "../legal/LegalDocument";
 
 function RegisterPage() {
   const navigate = useNavigate();
+  const {doc:accountRules}=useLegalDocument('learner');
+  const [operationId]=useState(()=>crypto.randomUUID());
   const [fname, setFname] = useState("");
   const [lname, setLname] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [termsAccepted, setTermsAccepted] = useState(false);
-  const [showTermsModal, setShowTermsModal] = useState(false);
 
   const [modalMessage, setModalMessage] = useState("");
   const [showModal, setShowModal] = useState(false);
@@ -24,11 +25,6 @@ function RegisterPage() {
   const handleClose = () => {
     setShowModal(false);
     if (modalSuccess) navigate("/login");
-  };
-
-  const handleTermsAccept = () => {
-    setTermsAccepted(true);
-    setShowTermsModal(false);
   };
 
   // Password validation function
@@ -45,10 +41,7 @@ function RegisterPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    if (!termsAccepted) {
-      setShowTermsModal(true);
-      return;
-    }
+    if(!termsAccepted||!accountRules){setModalMessage('Please review and agree to the account rules.');setShowModal(true);return;}
 
     // Validate password strength
     const passwordErrors = validatePassword(password);
@@ -71,7 +64,7 @@ function RegisterPage() {
       lname,
       email,
       password,
-      termsAccepted: true
+      operationId, ageEligible16:termsAccepted, legalAcceptance:{accepted:true,version:accountRules.version,sha256:accountRules.sha256}
     };
 
     setLoading(true);
@@ -107,7 +100,7 @@ function RegisterPage() {
           <Card style={{ width: "25rem" }}>
             <Card.Body>
               <Card.Title>Create Account</Card.Title>
-              <Form onSubmit={handleSubmit}>
+              <Form onSubmit={handleSubmit}><p>By creating an account, you agree to our <a href="/account-rules" target="_blank" rel="noreferrer">basic account and acceptable-use rules</a>. Please read our <a href="/privacy-policy">Privacy Policy</a>.</p>
                 <Form.Group className="mb-3">
                   <Form.Label>First Name</Form.Label>
                   <Form.Control
@@ -166,23 +159,23 @@ function RegisterPage() {
                     type="checkbox"
                     id="terms-checkbox"
                     checked={termsAccepted}
-                    onChange={() => setShowTermsModal(true)}
+                    onChange={e=>setTermsAccepted(e.target.checked)}
                     label={
                       <span>
-                        I agree to the{" "}
-                        <span 
+                        By checking this box, I confirm that I am at least 16 years old and agree to the applicable{" "}
+                        <a
                           className="text-primary" 
                           style={{ cursor: 'pointer', textDecoration: 'underline' }}
-                          onClick={(e) => { e.preventDefault(); setShowTermsModal(true); }}
+                          href="/account-rules" target="_blank" rel="noreferrer"
                         >
-                          Terms and Conditions
-                        </span>
+                          account terms
+                        </a>.
                       </span>
                     }
                   />
                 </Form.Group>
 
-                <Button type="submit" disabled={loading}>
+                <Button type="submit" disabled={loading||!termsAccepted||!accountRules}>
                   {loading ? "Registering..." : "Register"}
                 </Button>
               </Form>
@@ -190,14 +183,6 @@ function RegisterPage() {
           </Card>
         </Col>
       </Row>
-
-      {/* Terms Modal */}
-      <LearnerTermsModal
-        show={showTermsModal}
-        onHide={() => setShowTermsModal(false)}
-        onAccept={handleTermsAccept}
-        context="signup"
-      />
 
       {/* Result Modal */}
       <Modal show={showModal} onHide={handleClose}>

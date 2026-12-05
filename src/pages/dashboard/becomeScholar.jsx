@@ -1,3 +1,4 @@
+import {LegalModal} from '../../legal/LegalDocument';
 import { useState, useEffect } from 'react';
 import { Container, Row, Col, Card } from 'react-bootstrap';
 import { useAuth } from '../../context/temp';
@@ -53,12 +54,14 @@ function BecomeScholar() {
         return () => { active = false; };
     }, [api, formData.universityId, locationRetry]);
     const handleChange = e => {
-        const { name, value } = e.target;
+        const { name, value } = e.target; setAgreement(null);
         setFormData(previous => ({ ...previous, [name]: value,
             ...(name === 'countryId' ? { universityId: '', degree: '' } : {}),
             ...(name === 'universityId' ? { degree: '' } : {}) }));
     };
 
+    const [agreement,setAgreement]=useState(null),[showAgreement,setShowAgreement]=useState(false);
+    const [legalOperation]=useState(()=>crypto.randomUUID());
     const handleSubmit = async (e) => {
         e.preventDefault();
         
@@ -73,7 +76,8 @@ function BecomeScholar() {
         setError('');
 
         try {
-            const submitData = formData;
+            if(!agreement){setShowAgreement(true);setLoading(false);return;}
+            const submitData = {...formData,operationId:legalOperation,legalAcceptance:agreement};
 
             await axios.post(
                 `${import.meta.env.VITE_API_URL || "http://localhost:3001/api"}/auth/become-scholar`,
@@ -97,6 +101,8 @@ function BecomeScholar() {
     return (
         <div className="container py-5">
             {user && <Link to={user.roles?.includes('Scholar') ? '/scholar-dashboard' : '/dashboard'} className="btn btn-outline-primary mb-3">Dashboard</Link>}
+            <LegalModal show={showAgreement} onHide={()=>setShowAgreement(false)} documentId="scholar" market={countries.find(c=>String(c.id)===String(formData.countryId))?.code||'UNSELECTED'} summary={<p>Contracting entity for the selected application market: {countries.find(c=>String(c.id)===String(formData.countryId))?.code==='NG'?'UniClips Nigeria Limited':countries.find(c=>String(c.id)===String(formData.countryId))?.code==='FI'?'UniClips Oy':'Select Finland or Nigeria before applying'}. See the Earnings and Payout Policy before applying.</p>} onAccept={p=>{setAgreement(p);setShowAgreement(false);}}/>
+            <p><button type="button" className="btn btn-link" onClick={()=>setShowAgreement(true)}>Review Scholar agreement</button> · <a href="/legal/earnings" target="_blank" rel="noreferrer">Earnings and Payout Policy</a> · <a href="/privacy-policy">Privacy Policy</a></p>
             <h1 className="fw-bold mb-4 text-center" style={{ fontSize: '2.5rem' }}>Become a UniClips Scholar</h1>
 
             <p className="text-secondary text-center fs-5 mb-5">

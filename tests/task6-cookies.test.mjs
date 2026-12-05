@@ -1,0 +1,5 @@
+import test from 'node:test';import a from 'node:assert/strict';
+import {readChoice,saveChoice,privacyPlayer,KEY} from '../src/legal/cookies.mjs';
+test('privacy player preserves authorization hash and forces DNT without widening origin',()=>{a.equal(privacyPlayer('https://player.vimeo.com/video/123?h=abcdef123'),'https://player.vimeo.com/video/123?h=abcdef123&dnt=1');for(const url of ['https://evil.test/video/123','javascript:alert(1)','https://player.vimeo.com/video/123?autoplay=1','https://player.vimeo.com.evil.test/video/1'])a.equal(privacyPlayer(url),null);});
+test('unrecorded, malformed and inaccessible choices default to no optional consent',()=>{for(const value of [null,'{','{}',JSON.stringify({optionalAnalytics:true,recorded:false})])a.equal(readChoice({getItem:()=>value}),null);a.equal(readChoice({getItem(){throw Error();}}),null);});
+test('changing cookie preferences only touches its dedicated key',()=>{const writes=[];const s={setItem:(k,v)=>writes.push([k,v])};saveChoice(s,{optionalAnalytics:false});a.deepEqual(writes,[[KEY,'{"optionalAnalytics":false}']]);});

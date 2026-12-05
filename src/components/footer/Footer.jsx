@@ -56,6 +56,9 @@ function Footer() {
               <li className="mb-2">
                 <Link to="/privacy-policy" className="text-white-50 text-decoration-none">Privacy Policy</Link>
               </li>
+              <li className="mb-2"><Link to="/legal/cookies" className="text-white-50 text-decoration-none">Cookie Policy</Link></li>
+              <li className="mb-2"><Link to="/withdrawal" className="text-white-50 text-decoration-none">Withdraw from a contract</Link></li>
+              <li className="mb-2"><Link to="/agreements" className="text-white-50 text-decoration-none">Your accepted agreements</Link></li>
             </ul>
           </Col>
           
@@ -74,12 +77,12 @@ function Footer() {
               <li className="mb-2">
                 <i className="bi bi-geo-alt me-2"></i>
                 <a 
-                  href="https://www.google.com/maps/search/?api=1&query=Kaartokatu+2,+11100+Riihim%C3%A4ki,+Finland" 
+                  href="https://www.google.com/maps/search/?api=1&query=Otavankatu+20,+11130+Riihim%C3%A4ki,+Finland" 
                   target="_blank" 
                   rel="noopener noreferrer"
                   className="text-white-50 text-decoration-none"
                 >
-                  Kaartokatu 2, 11100 Riihimäki
+                  Otavankatu 20, 11130 Riihimäki
                 </a>
               </li>
             </ul>
