@@ -3,7 +3,10 @@ import { useState } from 'react';
 import { useAuth } from '../../context/temp';
 import { Badge, date, Form, Notice, Pager, query, Search, Table, useApi, useResource } from './common';
 
-export default function Cases({ kind = 'support', userId, openPerson, initialLinks = {}, context = '' }) {
+export default function Cases(props) {
+  return <>{props.kind !== 'escalations' && <p>We aim to respond within 24 hours.</p>}<CasesContent {...props} /></>;
+}
+function CasesContent({ kind = 'support', userId, openPerson, initialLinks = {}, context = '' }) {
   const { user } = useAuth(), api = useApi();
   const staff = user?.roles?.some(r => ['Admin', 'SuperAdmin'].includes(r)), owner = user?.roles?.includes('SuperAdmin'), escalation = kind === 'escalations';
   const [page, setPage] = useState(1), [q, setQ] = useState(''), [status, setStatus] = useState(''), [category, setCategory] = useState(''), [selected, setSelected] = useState(null), [creating, setCreating] = useState(false);
