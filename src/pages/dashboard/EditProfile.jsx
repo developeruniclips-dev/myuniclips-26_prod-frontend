@@ -9,6 +9,7 @@ import './learnerDashboard.css';
 function EditProfile() {
   const { user, updateUser } = useAuth();
   const navigate = useNavigate();
+  const [avatarChosen,setAvatarChosen]=useState(false);
   const [formData, setFormData] = useState({
     fname: "",
     lname: "",
@@ -160,7 +161,7 @@ function EditProfile() {
       const { avatarId, universityId, degreeProgramme, ...basicProfile } = formData;
       await axios.put(
         `${import.meta.env.VITE_API_URL || "http://localhost:3001/api"}/users/profile`,
-        preferencesAvailable ? formData : basicProfile,
+        preferencesAvailable ? {...basicProfile,universityId,degreeProgramme,...(avatarChosen?{avatarId}:{})} : basicProfile,
         { 
           headers: { 
             Authorization: `Bearer ${user.token}`,
@@ -223,7 +224,7 @@ function EditProfile() {
               <legend className="h5 fw-bold">Choose Avatar</legend>
               <LearnerAvatar id={formData.avatarId} size={88} />
               <div className="avatar-options">
-                {AVATARS.map(([id], index) => <button key={id} type="button" className="avatar-option" aria-label={`Avatar ${index + 1}`} aria-pressed={formData.avatarId === id} onClick={() => setFormData(previous => ({ ...previous, avatarId: id }))}><LearnerAvatar id={id} size={56} /></button>)}
+                {AVATARS.map(([id], index) => <button key={id} type="button" className="avatar-option" aria-label={`Avatar ${index + 1}`} aria-pressed={formData.avatarId === id} onClick={() => {setAvatarChosen(true);setFormData(previous => ({ ...previous, avatarId: id }));}}><LearnerAvatar id={id} size={56} /></button>)}
               </div>
               <p className="small text-muted mb-0">Pick a look that feels like you.</p>
             </fieldset>

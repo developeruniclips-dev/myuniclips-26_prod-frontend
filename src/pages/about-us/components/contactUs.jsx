@@ -33,22 +33,7 @@ function ContactUs() {
 
                 </Row>
 
-                <Row>
-                <Col className="text-center">
-                    <p className="mt-4">
-                    <MapPin className="me-2 text-primary" size={18} />
-                    <strong>Address:</strong>{" "}
-                    <a 
-                        href="https://www.google.com/maps/search/?api=1&query=Kaartokatu+2,+11100+Riihim%C3%A4ki,+Finland"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-decoration-none"
-                    >
-                        Kaartokatu 2, 11100 Riihimäki, Finland
-                    </a>
-                    </p>
-                </Col>
-                </Row>
+
             </Container>
         </section>
     )

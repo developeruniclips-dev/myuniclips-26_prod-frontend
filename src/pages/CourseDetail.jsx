@@ -1,3 +1,6 @@
+import ScholarAvatar from '../components/ScholarAvatar';
+import {checkoutExplanation,supportHref} from '../utils/workflowHelp.mjs';
+import {selectedCourse} from '../utils/selectedCourse.mjs';
 import {privacyPlayer} from '../legal/cookies.mjs';
 import {useLearningProgress} from '../utils/useLearningProgress.jsx';
 import {paymentPrice,checkoutAllowed,checkoutBody,hostedRedirect,paymentLabel,paystackStatus,checkoutRequestKey} from '../utils/coursePayments.mjs';
@@ -131,6 +134,7 @@ function BundleCheckoutForm({ subjectId, scholarId, subjectName, payment, onSucc
       </Card.Body>
     </Card>
 
+    {!checkoutAllowed(payment)&&<p role="status">{checkoutExplanation(payment)} <Link to={supportHref({subjectId,scholarId,issue:'checkout'})}>Contact Support</Link></p>}
     {/* Terms Modal for Purchase */}
     <LearnerTermsModal
       show={showTermsModal}
@@ -217,34 +221,10 @@ function CourseDetail() {
     setLoading(true);setVideos([]);setCourse(null);setPayment(null);setHasPurchasedBundle(false);
     const fetchCourseData = async () => {
       try {
-        // Fetch all videos
-        const videosRes = await pagedGet(axios,
-          `${import.meta.env.VITE_API_URL || "http://localhost:3001/api"}/videos/all-videos`,{signal:controller.signal}
-        );
+        const data=await selectedCourse(axios,import.meta.env.VITE_API_URL||'http://localhost:3001/api',{subjectId,scholarId:urlScholarId,token:user?.token,signal:controller.signal});
         if(controller.signal.aborted)return;
-
-        const allVideos = videosRes.data.videos || [];
-
-        // Filter videos for this subject and scholar (if scholarId provided)
-        let subjectVideos = allVideos.filter(
-          v => v.subject_id === parseInt(subjectId) && v.approved === 1
-        );
-
-        // If scholarId is provided, filter by scholar too
-        if (urlScholarId) {
-          subjectVideos = subjectVideos.filter(
-            v => v.scholar_user_id === parseInt(urlScholarId)
-          );
-        }
-
-        subjectVideos.sort((a, b) => a.sequence_index - b.sequence_index);
-
-        if(user && urlScholarId && subjectVideos.length){
-          const {data}=await pagedGet(axios,`${import.meta.env.VITE_API_URL || 'http://localhost:3001/api'}/videos/courses/${subjectId}/${urlScholarId}`,{headers:{Authorization:`Bearer ${user.token}`},signal:controller.signal});
-          if(controller.signal.aborted)return;
-          setHasPurchasedBundle(data.hasPurchased===true);
-          subjectVideos=subjectVideos.map(v=>({...v,...data.videos.find(meta=>Number(meta.id)===Number(v.id))}));
-        }
+        setHasPurchasedBundle(data.hasPurchased===true);
+        const subjectVideos=[...data.videos].sort((a,b)=>a.sequence_index-b.sequence_index);
         setVideos(subjectVideos);
 
         if (subjectVideos.length > 0) {
@@ -260,7 +240,7 @@ function CourseDetail() {
           setScholarId(firstVideo.scholar_user_id);
 
           // Get bundle price from the video data (comes from subjects table)
-          const {data:offering}=await pagedGet(axios,`${import.meta.env.VITE_API_URL || 'http://localhost:3001/api'}/course-payments/offering`,{params:{subjectId,scholarId:firstVideo.scholar_user_id},...(user?.token?{headers:{Authorization:`Bearer ${user.token}`}}:{}),signal:controller.signal,timeout:15000});
+          let offering={payment:null};try{const response=await pagedGet(axios,`${import.meta.env.VITE_API_URL || 'http://localhost:3001/api'}/course-payments/offering`,{params:{subjectId,scholarId:firstVideo.scholar_user_id},...(user?.token?{headers:{Authorization:`Bearer ${user.token}`}}:{}),signal:controller.signal,timeout:15000});offering=response.data;}catch(error){if(controller.signal.aborted)throw error;}
           if(controller.signal.aborted)return;
           setPayment(offering.payment);
           const price=offering.payment?.amountMinor==null?null:offering.payment.amountMinor/100;
@@ -275,7 +255,7 @@ function CourseDetail() {
 
           setScholarInfo({
             id: firstVideo.scholar_user_id,
-            fname: firstVideo.scholar_fname,
+            avatarId:firstVideo.scholar_avatar_id,fname: firstVideo.scholar_fname,
             lname: firstVideo.scholar_lname,
             university: firstVideo.scholar_university || "Not specified",
             degree: firstVideo.scholar_degree || "Not specified",
@@ -464,7 +444,7 @@ function CourseDetail() {
                   className="rounded-circle bg-white text-primary d-flex align-items-center justify-content-center me-3"
                   style={{ width: '60px', height: '60px', fontSize: '1.5rem', fontWeight: 'bold' }}
                 >
-                  {scholarInfo?.fname?.[0]}{scholarInfo?.lname?.[0]}
+                  <ScholarAvatar id={scholarInfo?.avatarId} initials={`${scholarInfo?.fname?.[0]||''}${scholarInfo?.lname?.[0]||''}`}/>
                 </div>
                 <div>
                   <h5 className="mb-0">{scholarInfo?.fname} {scholarInfo?.lname}</h5>
@@ -559,7 +539,7 @@ function CourseDetail() {
                         Watch Free Preview
                       </Button>
                       {user ? (
-                        <Button
+                        <><Button
                           variant="success"
                           size="lg"
                           className="w-100 mb-2"
@@ -567,7 +547,7 @@ function CourseDetail() {
                         >
                           <i className="bi bi-unlock-fill me-2"></i>
                           {checkoutAllowed(payment)?`Unlock Full Course - ${paymentPrice(payment)}${payment.provider==='paystack'?payment.checkoutMode==='test'?' · Paystack test':' · Paystack Live':''}`:paymentLabel(payment)}
-                        </Button>
+                        </Button>{!checkoutAllowed(payment)&&<p className="small mt-2">{checkoutExplanation(payment)} <Link to={supportHref({subjectId,scholarId,issue:'checkout'})}>Contact Support</Link></p>}</>
                       ) : (
                         <Button
                           variant="success"
@@ -765,7 +745,7 @@ function CourseDetail() {
                     fontWeight: 'bold'
                   }}
                 >
-                  {scholarInfo?.fname?.[0]}{scholarInfo?.lname?.[0]}
+                  <ScholarAvatar id={scholarInfo?.avatarId} initials={`${scholarInfo?.fname?.[0]||''}${scholarInfo?.lname?.[0]||''}`}/>
                 </div>
                 <h5 className="mb-1">{scholarInfo?.fname} {scholarInfo?.lname}</h5>
                 <p className="text-muted mb-3">Expert Scholar</p>

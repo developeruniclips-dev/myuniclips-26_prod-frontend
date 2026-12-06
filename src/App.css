@@ -304,3 +304,15 @@ body {
   transform: translateY(-3px);
   display: inline-block;
 }
+
+/* Task 7: retain the header design; account forms must start below it. */
+:root{--public-header-height:88px}
+.transition-navbar .nav-link[aria-current="page"]{text-decoration:underline;text-underline-offset:.45em;text-decoration-thickness:2px}
+[id]{scroll-margin-top:calc(var(--public-header-height) + 1rem)}
+.auth-page{padding-top:calc(var(--public-header-height) + 1.5rem)!important;padding-bottom:2rem!important;min-height:100svh!important;align-items:flex-start!important}
+.registration-page{align-items:flex-start!important;padding-top:1.5rem;padding-bottom:2rem}
+@media(max-height:800px),(max-width:767px){.auth-page .card-body{padding:1.5rem!important}.auth-page .p-5{padding:1.5rem!important}}
+@media(hover:none){.course-card .play-overlay{opacity:1!important}}
+
+.main-content{padding-top:var(--public-header-height)}
+.purchase-record{border:1px solid #e2e8f0;border-radius:12px;padding:1.25rem;margin:1rem 0}.purchase-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem}.purchase-facts dt{color:#64748b;font-weight:400}.purchase-facts dd{margin:0}.purchase-record code{overflow-wrap:anywhere;white-space:normal}

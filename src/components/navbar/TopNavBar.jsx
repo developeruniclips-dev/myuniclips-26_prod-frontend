@@ -1,7 +1,7 @@
 // src/components/navbar/TopNavBar.jsx
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Navbar, Container, Nav, Button } from "react-bootstrap";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/temp";
 
 function TopNavBar({ showLinks = true }) {
@@ -10,6 +10,8 @@ function TopNavBar({ showLinks = true }) {
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const header=useRef(null);
+  useEffect(()=>{const el=header.current;if(!el)return;const measure=()=>document.documentElement.style.setProperty('--public-header-height',`${el.getBoundingClientRect().height}px`);measure();const observer=new ResizeObserver(measure);observer.observe(el);return()=>observer.disconnect();},[]);
   const isHomePage = location.pathname === "/";
 
   useEffect(() => {
@@ -29,7 +31,7 @@ function TopNavBar({ showLinks = true }) {
   };
 
   return (
-    <Navbar
+    <Navbar ref={header}
       expand="lg"
       fixed="top"
       expanded={expanded}
@@ -41,49 +43,50 @@ function TopNavBar({ showLinks = true }) {
     >
       <Container fluid>
         <Navbar.Brand
-          as={Link}
-          to="/"
+          as={NavLink}
+          end to="/"
           className="fw-bold fs-3 text-white"
           style={{ letterSpacing: '1px' }}
         >
           🎓 UNICLIPS
         </Navbar.Brand>
 
-        <Navbar.Toggle aria-controls="navbar-nav" aria-expanded={expanded} className="border-0 text-white" />
-        
-        <Navbar.Collapse id="navbar-nav">
+        <Navbar.Toggle hidden={!showLinks} aria-controls="navbar-nav" aria-expanded={expanded} className="border-0 text-white" />
+
+        {!showLinks&&<Link to="/" className="text-white small ms-auto">Back to Home</Link>}
+        <Navbar.Collapse id="navbar-nav" style={!showLinks?{display:'none',flexGrow:0}:undefined}>
           {showLinks && (
             <Nav className="ms-auto align-items-center gap-1">
-              <Nav.Link 
-                as={Link} 
-                to="/" 
+              <Nav.Link
+                as={NavLink}
+                end to="/"
                 className="px-3 fw-semibold text-white"
                 style={{ transition: 'all 0.3s' }}
                 onClick={handleNavClick}
               >
                 Home
               </Nav.Link>
-              <Nav.Link 
-                as={Link} 
-                to="/all-videos"
+              <Nav.Link
+                as={NavLink}
+                end to="/all-videos"
                 className="px-3 fw-semibold text-white"
                 onClick={handleNavClick}
               >
                 Courses
               </Nav.Link>
-              
-              <Nav.Link 
-                as={Link} 
-                to="/become-scholar"
+
+              <Nav.Link
+                as={NavLink}
+                end to="/become-scholar"
                 className="px-3 fw-semibold text-white"
                 onClick={handleNavClick}
               >
                 Scholar
               </Nav.Link>
-              
-              <Nav.Link 
-                as={Link} 
-                to="/aboutUs"
+
+              <Nav.Link
+                as={NavLink}
+                end to="/aboutUs"
                 className="px-3 fw-semibold text-white"
                 onClick={handleNavClick}
               >
@@ -92,8 +95,8 @@ function TopNavBar({ showLinks = true }) {
 
               {/* Show dashboard link for any logged in user when NOT already on a dashboard page */}
               {user && !location.pathname.includes("dashboard") && !location.pathname.includes("upload-video") && !location.pathname.includes("create-course") && (
-                <Nav.Link 
-                  as={Link} 
+                <Nav.Link
+                  as={Link}
                   to={user?.roles?.includes("SuperAdmin") ? "/superadmin-dashboard" : user?.roles?.includes("Admin") ? "/admin-dashboard" : "/dashboard"}
                   className="px-3 fw-semibold text-white"
                   onClick={handleNavClick}
@@ -105,7 +108,6 @@ function TopNavBar({ showLinks = true }) {
               {/* Show Login button only when user is NOT logged in */}
               {!user && (
                 <>
-                <Nav.Link as={Link} to="/register" className="px-3 fw-semibold text-white" onClick={handleNavClick}>Sign Up</Nav.Link>
                 <Button
                   as={Link}
                   to="/login"

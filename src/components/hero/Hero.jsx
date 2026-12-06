@@ -31,7 +31,6 @@ function Hero() {
             <p className="fs-3 mb-4 opacity-90 mx-auto" style={{ maxWidth: '700px' }}>
               Access world-class education from top scholars. Start your journey today.
             </p>
-            {!user&&<div className="mb-4"><Link to="/login" className="text-white fw-semibold">Login — continue where you left off</Link><p className="mt-2 mb-0">Don’t have an account? <Link to="/register" className="text-white fw-bold text-decoration-underline">Sign up free</Link></p></div>}
             
             {/* V-shape aligned elements */}
             <div className="d-flex flex-column align-items-center">

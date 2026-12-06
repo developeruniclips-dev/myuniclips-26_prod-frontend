@@ -14,7 +14,7 @@ export function paystackStatus(data,subjectId,scholarId,orderId){
  return {type:'info',confirmed:false,text:'Payment is pending verification. Check status again before paying.'};
 }
 export function checkoutRequestKey(storage,buyer,subject,scholar){const key=`paystack-request:${buyer}:${subject}:${scholar}`;let value=storage.getItem(key);if(!value){value=globalThis.crypto.randomUUID();storage.setItem(key,value);}return value;}
-export function financialMoney(value,currency){if(value==null||!['EUR','NGN'].includes(currency)||!/^\-?\d+(\.\d{1,2})?$/.test(String(value))||!Number.isFinite(Number(value)))return 'Unavailable';return new Intl.NumberFormat(undefined,{style:'currency',currency}).format(Number(value));}
+export function financialMoney(value,currency){if(value==null||!['EUR','NGN'].includes(currency)||!/^\-?\d+(\.\d{1,2})?$/.test(String(value))||!Number.isFinite(Number(value)))return 'Unavailable';return new Intl.NumberFormat(currency==='NGN'?'en-NG':'en-IE',{style:'currency',currency}).format(Number(value));}
 // Counts may be combined; amounts remain in their own currency buckets.
 export function recordedSales(data){
  const buckets=data?.summariesByCurrency&&Object.keys(data.summariesByCurrency).length?Object.values(data.summariesByCurrency):data?.summary?[data.summary]:[];

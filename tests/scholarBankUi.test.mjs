@@ -54,7 +54,7 @@ test('first account requires explicit confirmation, masks number and never store
 });
 test('registered account has only support guidance and no replacement fields or change button',async()=>{
  destination={bankName:'Synthetic Bank',accountNameMasked:'S******** H*****',accountLast4:'0001'};fixture();
- await screen.findByText(/Your payout account is registered/);a(screen.getByRole('link',{name:'contact support'}).getAttribute('href')==='/support');
+ await screen.findByText(/Your payout account is registered/);a(screen.getByRole('link',{name:'contact support'}).getAttribute('href')==='/support?issue=payout');
  a.equal(screen.queryByLabelText('Account number'),null);a.equal(screen.queryByRole('button',{name:'Add payout bank account'}),null);
 });
 test('disabled bank feature preserves the optional teaching and held earnings explanation',async()=>{

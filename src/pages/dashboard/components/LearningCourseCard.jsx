@@ -5,7 +5,7 @@ import { learningHref } from '../learnerData.mjs';
 import { courseCover } from '../../../utils/courseCovers.mjs';
 import { courseCategoryLabel } from '../../../utils/courseClassification.mjs';
 
-export default function LearningCourseCard({ course, saved, onSave, saving, featured = false }) {
+export default function LearningCourseCard({ course, saved, onSave, saving, featured = false,showPrice = true }) {
   const [imageFailed, setImageFailed] = useState(false);
   const image = courseCover(course.subjectId, course.scholarId);
   const progress = course.progress;
@@ -20,7 +20,7 @@ export default function LearningCourseCard({ course, saved, onSave, saving, feat
       <h3><Link to={learningHref(course)}>{course.title}</Link></h3>
       {course.university && <p className="learning-course-meta">{course.university}</p>}
       {course.scholar && <p className="learning-course-meta"><i className="bi bi-person" aria-hidden="true" /> {course.scholar}</p>}
-      <p className="learning-course-meta">{course.purchased?`${financialMoney(course.paidAmount,course.paidCurrency)} ? ${course.provider||'Unreconciled'}`:paymentLabel(course.payment)}</p>
+      {showPrice&&course.purchased&&<p className="learning-course-meta">{financialMoney(course.paidAmount,course.paidCurrency)}</p>}
       {course.totalVideos > 0 && <p className="learning-course-meta"><i className="bi bi-play-circle" aria-hidden="true" /> {course.totalVideos} {course.purchased && !course.bundle ? 'purchased lessons' : 'videos'}</p>}
       {course.purchased && progress && <div className="learning-progress">
         <div><span>{progress.started ? `${progress.watched} of ${progress.total} lessons completed` : 'Not started yet'}</span><strong>{progress.percent}%</strong></div>

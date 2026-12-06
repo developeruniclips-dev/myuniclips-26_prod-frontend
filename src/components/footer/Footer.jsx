@@ -57,8 +57,6 @@ function Footer() {
                 <Link to="/privacy-policy" className="text-white-50 text-decoration-none">Privacy Policy</Link>
               </li>
               <li className="mb-2"><Link to="/legal/cookies" className="text-white-50 text-decoration-none">Cookie Policy</Link></li>
-              <li className="mb-2"><Link to="/withdrawal" className="text-white-50 text-decoration-none">Withdraw from a contract</Link></li>
-              <li className="mb-2"><Link to="/agreements" className="text-white-50 text-decoration-none">Your accepted agreements</Link></li>
             </ul>
           </Col>
           
@@ -70,21 +68,8 @@ function Footer() {
                 <i className="bi bi-envelope me-2"></i>
                   <a href="mailto:support@myuniclips.com" className="text-white-50 text-decoration-none">support@myuniclips.com</a>
               </li>
-              <li className="mb-2">
-                <i className="bi bi-telephone me-2"></i>
-                <a href="tel:+358451723342" className="text-white-50 text-decoration-none">+358 45 1723342</a>
-              </li>
-              <li className="mb-2">
-                <i className="bi bi-geo-alt me-2"></i>
-                <a 
-                  href="https://www.google.com/maps/search/?api=1&query=Otavankatu+20,+11130+Riihim%C3%A4ki,+Finland" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="text-white-50 text-decoration-none"
-                >
-                  Otavankatu 20, 11130 Riihimäki
-                </a>
-              </li>
+              <li className="mb-2"><i className="bi bi-instagram me-2" aria-hidden="true"/><a href="https://www.instagram.com/myuniclips?lqvp=MTBxcm91dXRsdWd6NQ==" target="_blank" rel="noopener noreferrer" className="text-white-50 text-decoration-none">Instagram</a></li>
+              <li className="mb-2"><i className="bi bi-linkedin me-2" aria-hidden="true"/><a href="https://www.linkedin.com/company/uniclips-oy/" target="_blank" rel="noopener noreferrer" className="text-white-50 text-decoration-none">LinkedIn</a></li>
             </ul>
           </Col>
         </Row>

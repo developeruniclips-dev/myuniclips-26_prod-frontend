@@ -1,3 +1,4 @@
+import {scholarContentStep} from '../../../utils/workflowHelp.mjs';
 import { pagedGet } from '../../../utils/pagedCollection.mjs';
 import { recordedSales } from '../../../utils/coursePayments.mjs';
 import { useEffect, useState } from 'react';
@@ -67,8 +68,9 @@ export default function ScholarTabs() {
     [BookOpen, 'Total Courses', courses?.length ?? '\u2014'],
     [ShoppingBag, 'Total Sales', sales?.totalSales ?? '\u2014'],
     [TrendingUp, "This Month's Sales", sales?.monthlySales ?? '\u2014'],
-    [Wallet, 'EUR Earnings', money(summary?.scholarEarnings)]
+    [Wallet, profile?.country_code==='NG'?'NGN Earnings':'EUR Earnings',profile?.country_code==='NG'?money(data.earnings?.ngLedger?.totalEarningsMinor==null?null:data.earnings.ngLedger.totalEarningsMinor/100,'NGN'):money(summary?.scholarEarnings)]
   ];
+  if(profile?.country_code==='NG'&&(Number(data.earnings?.summariesByCurrency?.EUR?.totalSales)>0||data.earnings?.payoutHistory?.some(p=>String(p.currency).toUpperCase()==='EUR')))stats.push([Wallet,'EUR Earnings',money(summary?.scholarEarnings)]);
   return <main className="scholar-shell">
     <div className="scholar-topline"><span>MY UNICLIPS / SCHOLAR WORLD</span><Link to="/dashboard">Learner Dashboard &rarr;</Link></div>
     <section className="scholar-hero">
@@ -79,11 +81,11 @@ export default function ScholarTabs() {
     </section>
     {!data.scholar ? <div className="scholar-section" role="alert">We could not confirm your Scholar status. Refresh to try again.</div> : !approved ? <div className="scholar-section"><h2>Your Scholar application</h2><p>{profile ? 'Your application is awaiting admin approval. Your teaching workspace will become available once approved.' : 'Complete your Scholar application to start teaching.'}</p>{!profile && <Link to="/become-scholar" className="btn btn-primary">Scholar application</Link>}</div> : <>
       <div className="scholar-metrics">{stats.map(([Icon, label, value]) => <div className="scholar-metric" key={label}><Icon size={21} /><span>{label}</span><strong>{value}</strong></div>)}</div>
-      {profile?.country_code==='NG'&&<p className="scholar-note">Nigerian course payments use UniClips Paystack when enabled. You do not need to create a Stripe account for these courses. NGN earnings are held; automatic Scholar payouts are not enabled.</p>}
-      {params.get('stripe') && <p className="scholar-note">Stripe setup returned to UniClips. Your current connection status is shown in Earnings & Payouts.</p>}
-      <nav className="scholar-tabs" aria-label="Scholar workspace"><Link to="/support">Support</Link><button className={tab === 'courses' ? 'active' : ''} onClick={() => setParams({})}>My Courses</button><button className={tab === 'earnings' ? 'active' : ''} onClick={() => setParams({ tab: 'earnings' })}>Earnings & Payouts</button>{tab === 'earnings' && <Link to="/scholar-dashboard">&larr; Scholar Dashboard</Link>}</nav>
+
+      {profile?.country_code==='FI'&&params.get('stripe') && <p className="scholar-note">Stripe setup returned to UniClips. Your current connection status is shown in Earnings & Payouts.</p>}
+      <section className="scholar-note" aria-label="Scholar next steps"><h2 className="h6">Your next steps</h2><ul><li>{approved?'Scholar application approved.':'Scholar application awaits review.'}</li><li>{!courses?'Course status unavailable.':!courses.length?'Create a course application for your approved programme.':courses.some(c=>!Number(c.approved))?'A course application is awaiting approval.':'Course applications approved.'}</li><li>{scholarContentStep(courses,videos)}</li><li>Bank setup is optional until payout.</li></ul></section><nav className="scholar-tabs" aria-label="Scholar workspace"><Link to="/support">Support</Link><button className={tab === 'courses' ? 'active' : ''} onClick={() => setParams({})}>My Courses</button><button className={tab === 'earnings' ? 'active' : ''} onClick={() => setParams({ tab: 'earnings' })}>Earnings & Payouts</button>{tab === 'earnings' && <Link to="/scholar-dashboard">&larr; Scholar Dashboard</Link>}</nav>
       {actionError && <p role="alert" className="alert alert-danger">{actionError}</p>}
-      {tab === 'courses' ? <ScholarCourses courses={courses || []} videos={videos} earnings={data.earnings} limits={limits} error={!courses} onRemove={removeCourse} removing={removing} /> : <ScholarEarnings data={data.earnings} stripe={data.stripe} token={user.token} countryCode={profile?.country_code} hasVideos={videos ? videos.length > 0 : null} />}
+      {tab === 'courses' ? <ScholarCourses countryCode={profile?.country_code} courses={courses || []} videos={videos} earnings={data.earnings} limits={limits} error={!courses} onRemove={removeCourse} removing={removing} /> : <ScholarEarnings data={data.earnings} stripe={data.stripe} token={user.token} countryCode={profile?.country_code} hasVideos={videos ? videos.length > 0 : null} />}
     </>}
   </main>;
 }

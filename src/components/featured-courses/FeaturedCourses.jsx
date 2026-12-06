@@ -1,3 +1,5 @@
+import {authHref} from '../../utils/courseIntent.mjs';
+import ScholarAvatar from '../ScholarAvatar';
 import { pagedGet } from '../../utils/pagedCollection.mjs';
 // src/components/FeaturedCourses.jsx
 import { useState, useEffect } from "react";
@@ -32,7 +34,7 @@ function FeaturedCourses() {
               subject_id: video.subject_id,
               scholar_user_id: video.scholar_user_id,
               subject_name: video.subject_name,
-              scholar_fname: video.scholar_fname,
+              scholar_avatar_id:video.scholar_avatar_id,scholar_fname: video.scholar_fname,
               scholar_lname: video.scholar_lname,
               university: video.scholar_university || video.university_label || video.university,
               degree: video.degree_programme || video.degree,
@@ -63,9 +65,10 @@ function FeaturedCourses() {
     fetchCourses();
   }, []);
 
+  const [intendedCourse,setIntendedCourse]=useState(null);
   const handleCourseClick = (subjectId, scholarId) => {
     if (!user) {
-      setShowLoginModal(true);
+      setIntendedCourse(`/course/${subjectId}/${scholarId}`);setShowLoginModal(true);
       return;
     }
     navigate(`/course/${subjectId}/${scholarId}`);
@@ -143,7 +146,7 @@ function FeaturedCourses() {
                       className="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-2"
                       style={{ width: '32px', height: '32px', fontSize: '0.9rem' }}
                     >
-                      {course.scholar_fname?.[0]}{course.scholar_lname?.[0]}
+                      <ScholarAvatar id={course.scholar_avatar_id} initials={`${course.scholar_fname?.[0]||''}${course.scholar_lname?.[0]||''}`}/>
                     </div>
                     <div>
                       <small className="d-block text-dark fw-semibold">
@@ -196,7 +199,7 @@ function FeaturedCourses() {
           <Button variant="outline-secondary" onClick={() => setShowLoginModal(false)}>
             Cancel
           </Button>
-          <Button variant="primary" onClick={() => navigate('/login')}>
+          <Button variant="primary" onClick={() => navigate(authHref('login',intendedCourse))}>
             <i className="bi bi-box-arrow-in-right me-2"></i>
             Login
           </Button>

@@ -8,7 +8,7 @@ export function courseStatus(course, videos) {
   if (!Number(course.approved)) return 'Application pending';
   return workflowLabel(course.workflow_state);
 }
-export default function ScholarCourses({ courses, videos, limits, earnings, error, onRemove, removing }) {
+export default function ScholarCourses({ courses, videos, limits, earnings, error, onRemove, removing,countryCode }) {
   return <section className="scholar-section" aria-labelledby="scholar-courses-title">
     <div className="scholar-section-heading"><div><h2 id="scholar-courses-title">My UniClips Courses</h2><p>Create, prepare and share your next lesson.</p></div>
       <Link to="/create-course" className="btn btn-outline-primary"><Plus size={17} /> Teach a New Course</Link></div>
@@ -16,7 +16,7 @@ export default function ScholarCourses({ courses, videos, limits, earnings, erro
       <div className="scholar-empty"><BookOpen size={30} /><h3>Your teaching journey starts here</h3><p>Apply to teach a course from your approved programme.</p><Link className="btn btn-primary" to="/create-course">Teach a New Course</Link></div> :
       <div className="scholar-course-grid">{courses.map(course => {
         const lessons = videos?.filter(v => Number(v.subject_id) === Number(course.subject_id));
-        const sales = earnings?.salesByCourse?.filter(c => Number(c.id) === Number(course.subject_id))||[];
+        const sales = [...(earnings?.ngSalesByCourse||[]),...(earnings?.salesByCourse||[]).filter(c=>c.currency!=='NGN'&&(c.salesCount>0||c.currency==='EUR'&&countryCode!=='NG'))].filter(c => Number(c.id) === Number(course.subject_id))||[];
         return <article className="scholar-course-card" key={course.subject_id}>
           <div className="scholar-course-symbol"><BookOpen size={23} /><span>{lessons ? courseStatus(course, lessons) : 'Content unavailable'}</span></div>
           <h3>{course.subject_name}</h3><p className="scholar-course-programme">{course.degree}</p>

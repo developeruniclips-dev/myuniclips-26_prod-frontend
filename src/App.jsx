@@ -42,6 +42,7 @@ import { SupportPage } from './pages/operations/Workspace';
 import {useParams} from 'react-router-dom';
 function LegalRoute(){const {unused}=useParams();return <LegalPage id={['learner','scholar','earnings','cookies'].includes(unused)?unused:'privacy'}/>;}
 import {LegalPage,AcceptedAgreements} from './legal/LegalDocument';
+import RouteScroll from './components/RouteScroll';
 import CookiePreferences from './legal/CookiePreferences';
 import Withdrawal from './legal/Withdrawal';
 function AgreementHistory(){const {user}=useAuth();return <main className="container py-4"><AcceptedAgreements token={user.token}/></main>;}
@@ -53,7 +54,7 @@ function App() {
   const needsWrapper = !noWrapperPages.includes(location.pathname);
 
   return (
-    <AuthProvider>
+    <AuthProvider><RouteScroll/>
       <TopNavBar showLinks={location.pathname !== "/login"} />
 
       <div className={needsWrapper ? "main-content" : ""}>

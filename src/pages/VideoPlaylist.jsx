@@ -1,3 +1,5 @@
+import ScholarAvatar from '../components/ScholarAvatar';
+import {authHref} from '../utils/courseIntent.mjs';
 import { pagedGet } from '../utils/pagedCollection.mjs';
 import React, { useState, useEffect } from "react";
 import { Container, Row, Col, Card, Button, Modal, Badge, Form, InputGroup } from "react-bootstrap";
@@ -77,9 +79,10 @@ function VideoPlaylist() {
     return () => { active = false; };
   }, [retry]);
 
+  const [intendedCourse,setIntendedCourse]=useState(null);
   const handleCourseClick = (course) => {
     if (!user) {
-      setShowLoginModal(true);
+      setIntendedCourse(`/course/${course.subjectId}/${course.scholarId}`);setShowLoginModal(true);
       return;
     }
     // Navigate to course detail page
@@ -252,7 +255,7 @@ function VideoPlaylist() {
                     opacity: 0,
                     transition: 'opacity 0.2s'
                   }}
-                  className="play-overlay"
+                  className="play-overlay" role="button" tabIndex={0} aria-label={`Start learning ${course.subjectName}`} onClick={()=>handleCourseClick(course)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();handleCourseClick(course);}}}
                 >
                   <div 
                     style={{
@@ -318,7 +321,7 @@ function VideoPlaylist() {
                     className="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-2"
                     style={{ width: '36px', height: '36px', fontSize: '0.85rem', flexShrink: 0 }}
                   >
-                    {course.scholarInitials}
+                    <ScholarAvatar id={course.scholarAvatarId} initials={course.scholarInitials}/>
                   </div>
                   <div>
                     <div className="fw-semibold" style={{ fontSize: '0.9rem' }}>
@@ -350,17 +353,17 @@ function VideoPlaylist() {
           <Button variant="outline-secondary" onClick={() => setShowLoginModal(false)}>
             Cancel
           </Button>
-          <Button variant="primary" onClick={() => navigate('/login')}>
+          <Button variant="primary" onClick={() => navigate(authHref('login',intendedCourse))}>
             <i className="bi bi-box-arrow-in-right me-2"></i>
             Login
           </Button>
-          <Button variant="outline-primary" onClick={() => navigate('/register')}>Create Account</Button>
+          <Button variant="outline-primary" onClick={() => navigate(authHref('register',intendedCourse))}>Create Account</Button>
         </Modal.Footer>
       </Modal>
 
       {/* CSS for hover effects */}
       <style>{`
-        .course-card:hover .play-overlay {
+        .course-card:hover .play-overlay, .play-overlay:focus-visible {
           opacity: 1 !important;
         }
       `}</style>

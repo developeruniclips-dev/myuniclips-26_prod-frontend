@@ -1,12 +1,13 @@
+import {courseIntent,authHref} from '../../utils/courseIntent.mjs';
 // src/pages/login/LoginPage.jsx
 import React, { useState } from "react";
 import { Button, Form, Card, Container, Row, Col, Alert } from "react-bootstrap";
 import { useAuth } from "../../context/temp";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useSearchParams, Link } from "react-router-dom";
 
 function LoginPage() {
   const { login, completeTwoFactor, loading } = useAuth();
-  const navigate = useNavigate();
+  const navigate = useNavigate();const [query]=useSearchParams();const intent=courseIntent(query.get('returnTo'));
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -18,7 +19,7 @@ function LoginPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
-    
+
     const result = challenge ? await completeTwoFactor(challenge, verificationCode) : await login(email, password);
     if (result.requires2FA) {
       if (!result.challengeToken) { setError('Refresh this page and sign in again after the authentication update.'); return; }
@@ -30,6 +31,7 @@ function LoginPage() {
       return;
     }
 
+    if(intent)return navigate(intent,{replace:true});
     const roles = result.user?.roles || [];
 
     // SuperAdmins go to SuperAdmin control center
@@ -48,8 +50,8 @@ function LoginPage() {
   };
 
   return (
-    <div 
-      className="d-flex align-items-center justify-content-center min-vh-100"
+    <div
+      className="d-flex align-items-center justify-content-center min-vh-100 auth-page"
       style={{
         background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
         padding: '2rem 0'
@@ -61,7 +63,7 @@ function LoginPage() {
             <Card className="border-0 shadow-lg" style={{ borderRadius: '20px', overflow: 'hidden' }}>
               <Row className="g-0">
                 <Col md={6} className="d-none d-md-block position-relative">
-                  <div 
+                  <div
                     className="h-100 d-flex flex-column justify-content-center align-items-center text-white p-5"
                     style={{
                       background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)'
@@ -93,7 +95,7 @@ function LoginPage() {
                     </div>
                   </div>
                 </Col>
-                
+
                 <Col md={6}>
                   <Card.Body className="p-5">
                     <div className="text-center mb-4">
@@ -107,13 +109,12 @@ function LoginPage() {
                       </Alert>
                     )}
 
-                    <Form onSubmit={handleSubmit} autoComplete="off">
+                    <Form onSubmit={handleSubmit} autoComplete="on">
                       {!challenge && <><Form.Group className="mb-3">
                         <Form.Label className="fw-semibold">Email / Username</Form.Label>
                         <Form.Control
                           type="text"
-                          name="login_email_field"
-                          autoComplete="new-password"
+                          name="email" autoComplete="username"
                           placeholder="Enter your email or username"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
@@ -126,9 +127,7 @@ function LoginPage() {
                         <Form.Label className="fw-semibold">Password</Form.Label>
                         <div className="position-relative">
                           <Form.Control
-                            type={showPassword ? "text" : "password"}
-                            name="login_password_field"
-                            autoComplete="new-password"
+                            name="password" autoComplete="current-password" type={showPassword ? "text" : "password"}
                             placeholder="Enter your password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
@@ -137,7 +136,7 @@ function LoginPage() {
                           />
                           <span
                             onClick={() => setShowPassword(!showPassword)}
-                            style={{ 
+                            style={{
                               position: 'absolute',
                               right: '15px',
                               top: '50%',
@@ -158,8 +157,8 @@ function LoginPage() {
                         <Button type="button" variant="link" onClick={() => { setChallenge(null); setVerificationCode(''); setError(null); }}>Start sign-in again</Button>
                       </Form.Group>}
                       <div className="d-flex justify-content-end mb-3">
-                        <Link 
-                          to="/forgot-password" 
+                        <Link
+                          to="/forgot-password"
                           className="text-decoration-none small"
                           style={{ color: 'var(--primary-color)' }}
                         >
@@ -167,21 +166,21 @@ function LoginPage() {
                         </Link>
                       </div>
 
-                      <Button 
-                        type="submit" 
+                      <Button
+                        type="submit"
                         disabled={loading}
                         className="w-100 py-3 fw-semibold"
                         variant="primary"
                       >
                         {loading ? "Signing in..." : "Sign In"}
                       </Button>
-                    </Form>
+                    </Form><p className="small text-center mt-3 mb-0"><Link to="/withdrawal">Withdraw from a contract</Link></p>
 
                     <div className="text-center mt-4">
                       <p className="text-muted mb-0">
                         Don't have an account?{" "}
-                        <Link 
-                          to="/register" 
+                        <Link
+                          to={authHref("register",intent)}
                           className="text-decoration-none fw-semibold"
                           style={{ color: 'var(--primary-color)' }}
                         >

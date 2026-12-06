@@ -1,13 +1,14 @@
+import {courseIntent,authHref} from '../utils/courseIntent.mjs';
 // src/pages/RegUser.jsx
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate,useSearchParams } from "react-router-dom";
 import { Container, Row, Col, Card, Form, Button, Modal } from "react-bootstrap";
 import axios from "axios";
 import teacher from "../assets/teacher.png";
 import {useLegalDocument} from "../legal/LegalDocument";
 
 function RegisterPage() {
-  const navigate = useNavigate();
+  const navigate = useNavigate();const [query]=useSearchParams();const intent=courseIntent(query.get('returnTo'));
   const {doc:accountRules}=useLegalDocument('learner');
   const [operationId]=useState(()=>crypto.randomUUID());
   const [fname, setFname] = useState("");
@@ -24,7 +25,7 @@ function RegisterPage() {
 
   const handleClose = () => {
     setShowModal(false);
-    if (modalSuccess) navigate("/login");
+    if (modalSuccess) navigate(authHref("login",intent));
   };
 
   // Password validation function
@@ -87,7 +88,7 @@ function RegisterPage() {
 
   return (
     <Container
-      className="d-flex align-items-center justify-content-center"
+      className="d-flex align-items-center justify-content-center registration-page"
       style={{
         minHeight: "100vh",
         backgroundImage: `url(${teacher})`,
@@ -105,7 +106,7 @@ function RegisterPage() {
                   <Form.Label>First Name</Form.Label>
                   <Form.Control
                     type="text"
-                    value={fname}
+                    name="fname" autoComplete="given-name" value={fname}
                     onChange={(e) => setFname(e.target.value)}
                     required
                   />
@@ -115,7 +116,7 @@ function RegisterPage() {
                   <Form.Label>Last Name</Form.Label>
                   <Form.Control
                     type="text"
-                    value={lname}
+                    name="lname" autoComplete="family-name" value={lname}
                     onChange={(e) => setLname(e.target.value)}
                     required
                   />
@@ -125,7 +126,7 @@ function RegisterPage() {
                   <Form.Label>Email</Form.Label>
                   <Form.Control
                     type="email"
-                    value={email}
+                    name="email" autoComplete="username" value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
                   />
@@ -135,7 +136,7 @@ function RegisterPage() {
                   <Form.Label>Password</Form.Label>
                   <Form.Control
                     type="password"
-                    value={password}
+                    name="password" autoComplete="new-password" value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
                   />
@@ -148,7 +149,7 @@ function RegisterPage() {
                   <Form.Label>Confirm Password</Form.Label>
                   <Form.Control
                     type="password"
-                    value={confirmPassword}
+                    name="confirmPassword" autoComplete="new-password" value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     required
                   />

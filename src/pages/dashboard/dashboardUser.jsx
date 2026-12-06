@@ -121,7 +121,7 @@ export default function Dashboard() {
       setSaveError('Your saved courses could not be updated. Please try again.');
     } finally { setSaving(null); }
   };
-  const renderCard = (course, featured = false) => <LearningCourseCard key={course.key} course={course} featured={featured} saved={savedKeys.has(course.key)} onSave={data.saved ? toggleSaved : null} saving={!!saving} />;
+  const renderCard = (course, featured = false, showPrice=true) => <LearningCourseCard key={course.key} course={course} featured={featured} showPrice={showPrice} saved={savedKeys.has(course.key)} onSave={data.saved ? toggleSaved : null} saving={!!saving} />;
 
   return <main className="learner-dashboard">
     <Container className="learning-container">
@@ -149,15 +149,15 @@ export default function Dashboard() {
         </Tabs>
       </section>
 
-      <CourseSection id="recommended-heading" title="Recommended for You" description={hasMatchingProgramme && university ? `Based on your programme at ${university.short_name || university.name}` : 'Explore courses for your next learning goal.'} action={<Link to="/edit-profile">{university ? 'Update interests' : 'Personalize your learning'} →</Link>} loading={loading} available={!!data.catalog} courses={recommended} renderCard={renderCard}>
+      <CourseSection id="recommended-heading" title="Recommended for You" description={hasMatchingProgramme && university ? `Based on your programme at ${university.short_name || university.name}` : 'Explore courses for your next learning goal.'} action={<Link to="/edit-profile">{university ? 'Update interests' : 'Personalize your learning'} →</Link>} loading={loading} available={!!data.catalog} courses={recommended} renderCard={course=>renderCard(course,false,false)}>
         <EmptyLearning title="You’re all caught up">Browse the catalogue or revisit a course in My Learning.</EmptyLearning>
       </CourseSection>
 
-      <CourseSection id="new-heading" title="New on UniClips" description="Explore the latest courses in the catalogue." action={<Link to="/all-videos">See all →</Link>} loading={loading} available={!!data.catalog} courses={selectNewCourses(catalog, recommended).map(course => purchased.find(item => item.key === course.key) || course)} renderCard={renderCard}>
+      <CourseSection id="new-heading" title="New on UniClips" description="Explore the latest courses in the catalogue." action={<Link to="/all-videos">See all →</Link>} loading={loading} available={!!data.catalog} courses={selectNewCourses(catalog, recommended).map(course => purchased.find(item => item.key === course.key) || course)} renderCard={course=>renderCard(course,false,false)}>
         <EmptyLearning title="More learning is on the way">Check back for courses as scholars publish them.</EmptyLearning>
       </CourseSection>
       {scholarAccess ? <aside className="learning-scholar"><div><h2>Keep sharing what you know</h2><p>Your teaching tools are one click away.</p></div><Link className="btn btn-primary" to="/scholar-dashboard">Scholar Dashboard →</Link></aside> : data.scholar && !data.scholar.approved && <aside className="learning-scholar"><div><h2>{isApplicant ? 'Your Scholar journey has started' : 'Know a course really well? 🎓'}</h2><p>{isApplicant ? 'Your application is awaiting approval. Keep learning while the team reviews it.' : 'Help other students understand it and earn from your knowledge.'}</p></div>{!isApplicant && <Link className="btn btn-primary" to="/become-scholar">Become a Scholar →</Link>}</aside>}
-      <PurchaseHistory token={user.token} />
+      <PurchaseHistory token={user.token} /><p className="small"><Link to="/withdrawal">Withdraw from a contract</Link> · <Link to="/agreements">Your accepted agreements</Link></p>
     </Container>
   </main>;
 }

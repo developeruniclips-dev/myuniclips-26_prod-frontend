@@ -1,3 +1,4 @@
+import {supportContext} from '../../utils/workflowHelp.mjs';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Badge, formatMoney, Notice, Subnav, Table, useResource } from './common';
 import People, { Transactions } from './People';
@@ -54,6 +55,6 @@ function Universities() {
     ['University', r => <>{r.name}<small>{r.country}</small></>], ['Learner preferences', r => r.users], ['Approved Scholars', r => r.scholars], ['Pending work', r => r.pendingItems], ['Academic catalogue', r => <>{r.programmes} programmes<small>{r.courseEntries} course entries</small></>], ['Open support', r => r.openSupport ?? 'Unavailable']
   ]} /></Notice></>;
 }
-export function SupportPage() {
-  return <main className="ops-shell"><header className="ops-hero"><div><span className="ops-eyebrow">MY UNICLIPS / HELP</span><h1>How can we help?</h1><p>Your support requests, together in one place.</p><Link to="/dashboard">← Learner Dashboard</Link></div></header><section className="ops-content"><Cases /></section></main>;
+export function SupportPage() {const [supportParams]=useSearchParams();const context=supportContext(supportParams);
+  return <main className="ops-shell"><header className="ops-hero"><div><span className="ops-eyebrow">MY UNICLIPS / HELP</span><h1>How can we help?</h1><p>Your support requests, together in one place.</p><Link to="/dashboard">← Learner Dashboard</Link></div></header><section className="ops-content"><Cases context={context}/></section></main>;
 }
