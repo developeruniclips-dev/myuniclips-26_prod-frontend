@@ -132,9 +132,9 @@ function LoginPage() {
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             required
-                            className="py-3 pe-5"
+                            className="py-3 pe-5 custom-password-input"
                           />
-                          <span
+                          <button type="button" className="password-toggle" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword}
                             onClick={() => setShowPassword(!showPassword)}
                             style={{
                               position: 'absolute',
@@ -145,8 +145,8 @@ function LoginPage() {
                               color: '#6c757d'
                             }}
                           >
-                            <i className={`bi ${showPassword ? 'bi-eye-slash' : 'bi-eye'} fs-5`}></i>
-                          </span>
+                            <i className={`bi ${showPassword ? 'bi-eye' : 'bi-eye-slash'} fs-5`} aria-hidden="true"></i>
+                          </button>
                         </div>
                       </Form.Group>
 

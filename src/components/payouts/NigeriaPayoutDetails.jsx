@@ -24,10 +24,10 @@ export default function NigeriaPayoutDetails({token,replacementCaseId}){
  if(data?.enabled===false)return <section className="bank-panel"><h3>Bank Account / Payout Details</h3><p>Bank details are not enabled yet. You can continue teaching and recording held earnings.</p></section>;
  return <section className="bank-panel" aria-labelledby="ng-bank-title">
   <h3 id="ng-bank-title">Bank Account / Payout Details</h3>
-  <p>UniClips collects course payments on your behalf. Register your bank account to receive your earnings directly according to the UniClips payout schedule.</p>
+  {!data?.destination&&<p>UniClips collects course payments on your behalf. Register your bank account to receive your earnings directly according to the UniClips payout schedule.</p>}
   {error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}
-  {!data?<p>Loading payout details…</p>:<>
-   {data.destination?<><p><strong>{data.destination.bankName}</strong> · {data.destination.accountNumberMasked||`Account ending ${data.destination.accountLast4}`} · {data.destination.accountNameMasked}</p><p>Your payout account is registered. If you need help with these details, <Link to="/support?issue=payout">contact support</Link>.</p></>:<p>No payout bank account registered.</p>}
+  {!data?(error?<button disabled={busy} onClick={()=>act(refresh)}>Retry bank status</button>:<p role="status">Loading payout details…</p>):<>
+   {data.destination?<><p><strong>{data.destination.bankName}</strong> · {data.destination.accountNumberMasked||`Account ending ${data.destination.accountLast4}`}</p><p>Your payout account is registered. If you need help with these details, <Link to="/support?issue=payout">contact support</Link>.</p></>:<p>No payout bank account registered.</p>}
    {data.recipientReview&&<p role="alert">An earlier recipient registration needs review. Please <Link to="/support?issue=payout">contact support</Link> rather than submitting again. Earnings remain held.</p>}
    {data.notificationPending&&<p role="status">Your confirmation email is pending delivery to your account email.</p>}
    {(!data.destination||replacementCaseId)&&!data.recipientReview&&!open&&<button disabled={busy} onClick={()=>act(async()=>{setBanks(await api('/banks'));setOpen(true);})}>{replacementCaseId?'Proceed with approved support-case verification':'Add payout bank account'}</button>}
@@ -49,7 +49,7 @@ export default function NigeriaPayoutDetails({token,replacementCaseId}){
     </div>}
     <button disabled={busy} onClick={close}>Close</button>
    </div>}
-   <button disabled={busy} onClick={()=>act(refresh)}>Refresh bank status</button>
+
   </>}
  </section>;
 }

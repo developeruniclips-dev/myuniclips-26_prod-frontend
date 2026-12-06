@@ -1,3 +1,4 @@
+import {EarningsCards,NextPayout} from './EarningsSummary';
 import {humanDate} from '../../utils/studentPresentation.mjs';
 import {useEffect,useState} from 'react';
 import {Link} from 'react-router-dom';
@@ -5,9 +6,16 @@ import {formatMoney} from '../../utils/paymentStatus.mjs';
 const money=n=>Number.isSafeInteger(n)?formatMoney(n/100,'NGN'):'Unavailable';
 export function NigeriaEarningsView({data,ledger,error,onRefresh,onReport,onMore,busy}){
  return <section className="bank-panel" aria-labelledby="ng-earnings-title"><h3 id="ng-earnings-title">Nigerian earnings and payouts</h3>
- <div className="scholar-metrics">{[['Total Earnings',ledger?.totalEarningsMinor],['This Month',ledger?.thisMonthMinor],['Holding Amount',ledger?.holdingAmountMinor],['Pending Balance',ledger?.pendingBalanceMinor]].map(([label,n])=><div className="scholar-metric" key={label}><span>{label}</span><strong>{money(n)}</strong></div>)}</div>
+ <EarningsCards currency="NGN" cards={[
+ ['Total Earnings',ledger?.totalEarningsMinor,'Lifetime recognized earnings'],
+ ['This Year',ledger?.thisYearMinor,ledger?.year?`${ledger.year} · Africa/Lagos`:null],
+ ['Current Period',ledger?.currentPeriodMinor,ledger?.periodFrom?`${humanDate(ledger.periodFrom)} – ${humanDate(ledger.periodThrough)}`:null],
+ ['Carried Forward',ledger?.carriedForwardMinor,'Prior below-threshold cycles only']
+ ]}/>
  {!ledger&&<p role="status">Earnings balances are unavailable. Your recorded earnings are retained.</p>}
- <p>Holding Amount covers the ten-calendar-day holding period. Pending Balance includes matured unpaid earnings, including amounts carried forward below ₦3,000. It may include restricted or reserved amounts and is not an available-to-withdraw balance.</p>
+ {ledger?.carriedForwardMinor==null&&<p className="earnings-policy">Historical threshold-only carry-forward cannot yet be distinguished reliably from other outstanding earnings.</p>}
+ <NextPayout currency="NGN" forecast={data?.forecast}/>
+ <p className="earnings-policy">Earnings from 1–15 are scheduled for the 25th; 16–month end for the following 10th, adjusted to a Nigerian working day. The ten-calendar-day holding period is separate from the earning period. Ordinary minimum: ₦3,000; smaller eligible balances carry forward. Eligible final settlement on permanent account closure remains subject to verification and restrictions.</p>
  {error&&<p role="alert">{error} <button type="button" className="btn btn-link" disabled={busy} onClick={onRefresh}>Try again</button></p>}
  {!data?<p>Payout status and history are currently unavailable.</p>:<>
  {!data.policyApproved&&<p>Payouts are unavailable while the payout policy awaits approval.</p>}
@@ -15,11 +23,10 @@ export function NigeriaEarningsView({data,ledger,error,onRefresh,onReport,onMore
  {data.securityHold&&<p role="alert">A security hold blocks payouts. Contact Support.</p>}
  {(data.reviewRequired||data.financialHeldMinor>0)&&<p role="alert">Some earnings are restricted pending financial review and cannot be paid out.</p>}
  {data.reservedMinor>0&&<p>{money(data.reservedMinor)} is reserved for pending payouts; uncertain outcomes require review before another attempt.</p>}
- <p>Ordinary minimum payout: {money(data.minimumPayoutMinor)}. Smaller balances carry forward; eligible earnings remain payable on permanent account closure under the final-settlement rules.</p>
+
  {data.reason==='NG_PAYOUT_CALENDAR_COVERAGE_REQUIRED'&&<p>Payout scheduling requires a verified Nigerian holiday calendar.</p>}
  {data.reason==='NG_PAYOUT_BELOW_MINIMUM'&&<p>Your eligible balance is below the ordinary payout minimum and carries forward.</p>}
  {!data.destination&&<p>Register your payout bank details below when you are ready to receive eligible earnings. Bank registration remains optional for teaching.</p>}
- <p>Next scheduled cycle: {data.reason==='NG_PAYOUT_CALENDAR_COVERAGE_REQUIRED'?'Awaiting verified calendar coverage':data.nextScheduledDate?humanDate(data.nextScheduledDate)+' (Africa/Lagos)':'Awaiting verified schedule'}. Scheduled dates are not guaranteed bank receipt dates.</p>
  <h4>Payout history</h4>{data.history?.length?<div className="scholar-table-wrap"><table className="table"><thead><tr><th>Recorded date</th><th>Amount</th><th>Payout status</th><th>Scholar payout reference</th></tr></thead><tbody>{data.history.map(p=><tr key={p.id}><td>{humanDate(p.updatedAt||p.createdAt)}</td><td>{money(p.amountMinor)}</td><td>{p.state}{p.bankReceiptState==='confirmed'?' · Bank receipt confirmed':''}</td><td className="scholar-reference">{p.reference}</td></tr>)}</tbody></table></div>:<p>No Nigerian payouts recorded.</p>}
  {data.historyHasMore&&<button type="button" disabled={busy} onClick={onMore}>Load older Nigerian payouts</button>}
  </>}

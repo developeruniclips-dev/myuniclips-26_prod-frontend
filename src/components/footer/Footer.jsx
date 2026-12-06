@@ -1,5 +1,6 @@
 import { Container, Row, Col } from "react-bootstrap";
 import { Link } from "react-router-dom";
+import {OPEN_COOKIE_PREFERENCES} from "../../legal/CookiePreferences";
 
 function Footer() {
   return (
@@ -7,7 +8,7 @@ function Footer() {
       <Container>
         <Row className="g-4">
           {/* Brand */}
-          <Col lg={4} md={6}>
+          <Col lg={3} md={6}>
             <h4 className="text-white fw-bold mb-3">🎓 UNICLIPS</h4>
             <p className="text-white-50 mb-4">
               Empowering learners with world-class education from expert scholars. 
@@ -25,11 +26,11 @@ function Footer() {
           </Col>
           
           {/* Quick Links */}
-          <Col lg={2} md={6}>
+          <Col lg={3} md={6}>
             <h6 className="text-white fw-bold mb-3">Quick Links</h6>
             <ul className="list-unstyled">
               <li className="mb-2">
-                <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="text-white-50 text-decoration-none" style={{ cursor: 'pointer' }}>Home</a>
+                <Link to="/" className="text-white-50 text-decoration-none">Home</Link>
               </li>
               <li className="mb-2">
                 <Link to="/all-videos" className="text-white-50 text-decoration-none">Courses</Link>
@@ -44,11 +45,11 @@ function Footer() {
           </Col>
           
           {/* Support */}
-          <Col lg={2} md={6}>
-            <h6 className="text-white fw-bold mb-3">Support</h6>
+          <Col lg={3} md={6}>
+            <h6 className="text-white fw-bold mb-3">Support &amp; Legal</h6>
             <ul className="list-unstyled">
               <li className="mb-2">
-                <Link to="/aboutUs#faq" className="text-white-50 text-decoration-none">FAQs</Link>
+                <Link to="/aboutUs#faq" className="text-white-50 text-decoration-none">FAQ</Link>
               </li>
               <li className="mb-2">
                 <Link to="/aboutUs#contact" className="text-white-50 text-decoration-none">Contact Us</Link>
@@ -57,11 +58,14 @@ function Footer() {
                 <Link to="/privacy-policy" className="text-white-50 text-decoration-none">Privacy Policy</Link>
               </li>
               <li className="mb-2"><Link to="/legal/cookies" className="text-white-50 text-decoration-none">Cookie Policy</Link></li>
+              <li className="mb-2"><button type="button" className="footer-preferences text-white-50" onClick={()=>window.dispatchEvent(new Event(OPEN_COOKIE_PREFERENCES))}>Cookie Preferences</button></li>
+              <li className="mb-2"><Link to="/legal/scholar" className="text-white-50 text-decoration-none">Scholar Agreement</Link></li>
+              <li className="mb-2"><Link to="/legal/earnings" className="text-white-50 text-decoration-none">Earnings &amp; Payout Policy</Link></li>
             </ul>
           </Col>
           
           {/* Contact */}
-          <Col lg={4} md={6}>
+          <Col lg={3} md={6}>
             <h6 className="text-white fw-bold mb-3">Get in Touch</h6>
             <ul className="list-unstyled text-white-50">
               <li className="mb-2">

@@ -1,3 +1,4 @@
+import {EarningsCards,NextPayout} from '../../../components/payouts/EarningsSummary';
 import { useState } from 'react';
 import axios from 'axios';
 import { formatMoney } from '../../../utils/paymentStatus.mjs';
@@ -15,6 +16,7 @@ export default function ScholarEarnings({ data, stripe, token, countryCode, hasV
     } catch (err) { setError(err.response?.data?.message || 'Unable to open Stripe. Please try again.'); setBusy(false); }
   }
   const summary = data?.summary;
+  const fi=data?.fiLedger;
   const showNG=countryCode==='NG'||data?.breakdowns?.some(g=>g.currency==='NGN'&&g.sales>0);
   const showEUR=countryCode==='FI'||stripe?.connected||Number(data?.summariesByCurrency?.EUR?.totalSales)>0||data?.payoutHistory?.some(p=>String(p.currency).toUpperCase()==='EUR');
   const visibleCourses=[...(showNG?data?.ngSalesByCourse||[]:[]),...(showEUR?(data?.salesByCourse||[]).filter(c=>c.currency==='EUR'):[])];
@@ -23,11 +25,15 @@ export default function ScholarEarnings({ data, stripe, token, countryCode, hasV
     {showNG&&<NigeriaEarnings token={token} ledger={data?.ngLedger}/>}
     {showNG&&<NigeriaPayoutDetails token={token}/>}
     {!data ? <p role="status">Earnings are unavailable right now. Please refresh to try again.</p> : <>
-      {showEUR&&<><h3>EUR earnings</h3><div className="scholar-metrics">
-        {[['Total earnings', summary.scholarEarnings], ['This month', summary.monthlyEarnings], ['Transferred to Stripe', summary.totalPaid], ['Pending balance', summary.pendingBalance]].map(([label, value]) => <div className="scholar-metric" key={label}><span>{label}</span><strong>{money(value, summary.currency)}</strong></div>)}
-      </div>
-      {hasVideos === false && Number(summary.totalSales) > 0 && <p className="scholar-note">Your historical sales and earnings are retained. You currently have no uploaded videos.</p>}
-      {summary.legacyReconciliationRequired && <p className="scholar-note">Legacy calculated earnings: {money(summary.legacyCalculatedEarnings, summary.currency)}. Historical transfers need reconciliation. Pending balance includes only new recorded allocations; a Stripe transfer does not confirm bank receipt.</p>}
+      {showEUR&&<><h3>EUR earnings</h3><EarningsCards currency="EUR" cards={[
+        ['Total Earnings',fi?.totalEarningsMinor,'Lifetime recognized earnings'],
+        ['This Year',fi?.thisYearMinor,fi?.year?`${fi.year} · Europe/Helsinki`:null],
+        ['This Month',fi?.thisMonthMinor,fi?.month?new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'Europe/Helsinki'}).format(new Date(fi.month+'-15T12:00:00Z')):null],
+        ['Unpaid Earnings',fi?.unpaidEarningsMinor,'Verified outstanding earnings']
+      ]}/><NextPayout currency="EUR" forecast={fi?.forecast}/>
+      <p className="earnings-policy">Monthly payout on the 10th, or the next Finnish banking day, with a ten-calendar-day holding period. No UniClips minimum payout. A Stripe transfer does not confirm bank receipt.</p>
+      {fi?.recognitionReason&&<p role="status">Historical earnings require reconciliation; recognized totals are unavailable. Historical course rows may include calculated earnings awaiting reconciliation.</p>}
+      {hasVideos === false && Number(summary?.totalSales) > 0 && <p className="scholar-note">Your historical sales and earnings are retained. You currently have no uploaded videos.</p>}
       </>}<h3 className="mt-4">Course earnings</h3>
       {visibleCourses?.length ? <div className="scholar-table-wrap"><table className="table"><thead><tr><th>Course</th><th>Sales</th><th>Revenue</th><th>Your earnings</th><th>This month</th></tr></thead><tbody>{visibleCourses.map(course => <tr key={`${course.id}-${course.currency}`}><th scope="row">{course.courseName}</th><td>{course.salesCount}</td><td>{money(course.revenue, course.currency)}</td><td>{money(course.scholarEarnings, course.currency)}</td><td>{money(course.monthlyEarnings, course.currency)}</td></tr>)}</tbody></table></div> : <p>No course earnings breakdown is available yet. Any recorded totals remain shown above.</p>}
     </>}

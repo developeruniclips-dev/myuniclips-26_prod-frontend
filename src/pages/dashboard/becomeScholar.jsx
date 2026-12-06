@@ -102,7 +102,6 @@ function BecomeScholar() {
         <div className="container py-5">
             {user && <Link to={user.roles?.includes('Scholar') ? '/scholar-dashboard' : '/dashboard'} className="btn btn-outline-primary mb-3">Dashboard</Link>}
             <LegalModal show={showAgreement} onHide={()=>setShowAgreement(false)} documentId="scholar" market={countries.find(c=>String(c.id)===String(formData.countryId))?.code||'UNSELECTED'} summary={<p>Contracting entity for the selected application market: {countries.find(c=>String(c.id)===String(formData.countryId))?.code==='NG'?'UniClips Nigeria Limited':countries.find(c=>String(c.id)===String(formData.countryId))?.code==='FI'?'UniClips Oy':'Select Finland or Nigeria before applying'}. See the Earnings and Payout Policy before applying.</p>} onAccept={p=>{setAgreement(p);setShowAgreement(false);}}/>
-            <p><button type="button" className="btn btn-link" onClick={()=>setShowAgreement(true)}>Review Scholar agreement</button> · <a href="/legal/earnings" target="_blank" rel="noreferrer">Earnings and Payout Policy</a> · <a href="/privacy-policy">Privacy Policy</a></p>
             <h1 className="fw-bold mb-4 text-center" style={{ fontSize: '2.5rem' }}>Become a UniClips Scholar</h1>
 
             <p className="text-secondary text-center fs-5 mb-5">
@@ -121,6 +120,7 @@ function BecomeScholar() {
                     <Card className="border-0 shadow-sm">
                         <Card.Body className="p-3 p-sm-5" id="scholar-application" style={{scrollMarginTop:'110px'}}>
                             <h3 className="fw-bold mb-2 text-center">Scholar Application Form</h3>
+            <p><button type="button" className="btn btn-link" onClick={()=>setShowAgreement(true)}>Review Scholar agreement</button> · <a href="/legal/earnings" target="_blank" rel="noreferrer">Earnings and Payout Policy</a> · <a href="/privacy-policy">Privacy Policy</a></p>
                             <p className="text-muted text-center mb-4">Fill in your details to start your journey as a UniClips Scholar</p>
                             
                             {locationError && <p role="alert">{locationError} <button type="button" className="btn btn-link" onClick={()=>setLocationRetry(n=>n+1)}>Try Again</button></p>}

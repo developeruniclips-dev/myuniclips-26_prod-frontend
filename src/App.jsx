@@ -42,6 +42,8 @@ import { SupportPage } from './pages/operations/Workspace';
 import {useParams} from 'react-router-dom';
 function LegalRoute(){const {unused}=useParams();return <LegalPage id={['learner','scholar','earnings','cookies'].includes(unused)?unused:'privacy'}/>;}
 import {LegalPage,AcceptedAgreements} from './legal/LegalDocument';
+import RouteTitle from './components/RouteTitle';
+import './task8b.css';
 import RouteScroll from './components/RouteScroll';
 import CookiePreferences from './legal/CookiePreferences';
 import Withdrawal from './legal/Withdrawal';
@@ -54,7 +56,7 @@ function App() {
   const needsWrapper = !noWrapperPages.includes(location.pathname);
 
   return (
-    <AuthProvider><RouteScroll/>
+    <AuthProvider><RouteScroll/><RouteTitle/>
       <TopNavBar showLinks={location.pathname !== "/login"} />
 
       <div className={needsWrapper ? "main-content" : ""}>

@@ -198,7 +198,7 @@ function EditProfile() {
       }
     } finally {
       setLoading(false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      // Keep the current position after an in-page save; route navigation still resets normally.
     }
   };
 

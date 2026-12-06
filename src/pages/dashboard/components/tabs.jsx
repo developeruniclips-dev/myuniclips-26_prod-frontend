@@ -1,4 +1,4 @@
-import {scholarContentStep} from '../../../utils/workflowHelp.mjs';
+import {scholarNextAction} from '../../../utils/workflowHelp.mjs';
 import { pagedGet } from '../../../utils/pagedCollection.mjs';
 import { recordedSales } from '../../../utils/coursePayments.mjs';
 import { useEffect, useState } from 'react';
@@ -62,6 +62,7 @@ export default function ScholarTabs() {
   const profile = data.scholar?.profile;
   const courses = data.courses?.subjects;
   const videos = data.videos?.videos;
+  const nextAction=scholarNextAction(courses,videos);
   const summary = data.earnings?.summary;
   const sales = recordedSales(data.earnings);
   const stats = [
@@ -83,7 +84,7 @@ export default function ScholarTabs() {
       <div className="scholar-metrics">{stats.map(([Icon, label, value]) => <div className="scholar-metric" key={label}><Icon size={21} /><span>{label}</span><strong>{value}</strong></div>)}</div>
 
       {profile?.country_code==='FI'&&params.get('stripe') && <p className="scholar-note">Stripe setup returned to UniClips. Your current connection status is shown in Earnings & Payouts.</p>}
-      <section className="scholar-note" aria-label="Scholar next steps"><h2 className="h6">Your next steps</h2><ul><li>{approved?'Scholar application approved.':'Scholar application awaits review.'}</li><li>{!courses?'Course status unavailable.':!courses.length?'Create a course application for your approved programme.':courses.some(c=>!Number(c.approved))?'A course application is awaiting approval.':'Course applications approved.'}</li><li>{scholarContentStep(courses,videos)}</li><li>Bank setup is optional until payout.</li></ul></section><nav className="scholar-tabs" aria-label="Scholar workspace"><Link to="/support">Support</Link><button className={tab === 'courses' ? 'active' : ''} onClick={() => setParams({})}>My Courses</button><button className={tab === 'earnings' ? 'active' : ''} onClick={() => setParams({ tab: 'earnings' })}>Earnings & Payouts</button>{tab === 'earnings' && <Link to="/scholar-dashboard">&larr; Scholar Dashboard</Link>}</nav>
+      {nextAction&&<section className="scholar-note" aria-label="Scholar next steps"><h2 className="h6">Your next step</h2><p>{nextAction.text}</p>{nextAction.to&&<Link to={nextAction.to}>{nextAction.label}</Link>}</section>}<nav className="scholar-tabs" aria-label="Scholar workspace"><Link to="/support">Support</Link><button className={tab === 'courses' ? 'active' : ''} onClick={() => setParams({})}>My Courses</button><button className={tab === 'earnings' ? 'active' : ''} onClick={() => setParams({ tab: 'earnings' })}>Earnings & Payouts</button>{tab === 'earnings' && <Link to="/scholar-dashboard">&larr; Scholar Dashboard</Link>}</nav>
       {actionError && <p role="alert" className="alert alert-danger">{actionError}</p>}
       {tab === 'courses' ? <ScholarCourses countryCode={profile?.country_code} courses={courses || []} videos={videos} earnings={data.earnings} limits={limits} error={!courses} onRemove={removeCourse} removing={removing} /> : <ScholarEarnings data={data.earnings} stripe={data.stripe} token={user.token} countryCode={profile?.country_code} hasVideos={videos ? videos.length > 0 : null} />}
     </>}
