@@ -26,13 +26,13 @@ export default function ScholarEarnings({ data, stripe, token, countryCode, hasV
     {showNG&&<NigeriaPayoutDetails token={token}/>}
     {!data ? <p role="status">Earnings are unavailable right now. Please refresh to try again.</p> : <>
       {showEUR&&<><h3>EUR earnings</h3><EarningsCards currency="EUR" cards={[
-        ['Total Earnings',fi?.totalEarningsMinor,'Lifetime recognized earnings'],
-        ['This Year',fi?.thisYearMinor,fi?.year?`${fi.year} · Europe/Helsinki`:null],
-        ['This Month',fi?.thisMonthMinor,fi?.month?new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'Europe/Helsinki'}).format(new Date(fi.month+'-15T12:00:00Z')):null],
+        ['Total Earnings',fi?.totalEarningsMinor,fi?.earningsBasis?.total==='calculated'?'Calculated historical estimate':'Lifetime recognized earnings'],
+        ['This Year',fi?.thisYearMinor,fi?.year?`${fi.year} · Europe/Helsinki${fi.earningsBasis?.year==='calculated'?' · Calculated estimate':''}`:null],
+        ['This Month',fi?.thisMonthMinor,fi?.month?new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'Europe/Helsinki'}).format(new Date(fi.month+'-15T12:00:00Z'))+(fi.earningsBasis?.month==='calculated'?' · Calculated estimate':''):null],
         ['Unpaid Earnings',fi?.unpaidEarningsMinor,'Verified outstanding earnings']
       ]}/><NextPayout currency="EUR" forecast={fi?.forecast}/>
-      <p className="earnings-policy">Monthly payout on the 10th, or the next Finnish banking day, with a ten-calendar-day holding period. No UniClips minimum payout. A Stripe transfer does not confirm bank receipt.</p>
-      {fi?.recognitionReason&&<p role="status">Historical earnings require reconciliation; recognized totals are unavailable. Historical course rows may include calculated earnings awaiting reconciliation.</p>}
+      <p className="earnings-policy">Monthly payout on the 10th, or the next Finnish banking day, with a ten-calendar-day holding period. No UniClips minimum payout. UniClips bears applicable payout transfer fees. A Stripe transfer does not confirm bank receipt.</p>
+      {fi?.recognitionReason&&<p role="status">Where marked, historical figures are calculated estimates awaiting recognition review. Unavailable figures require further evidence. These figures do not establish unpaid earnings or a payout amount.</p>}
       {hasVideos === false && Number(summary?.totalSales) > 0 && <p className="scholar-note">Your historical sales and earnings are retained. You currently have no uploaded videos.</p>}
       </>}<h3 className="mt-4">Course earnings</h3>
       {visibleCourses?.length ? <div className="scholar-table-wrap"><table className="table"><thead><tr><th>Course</th><th>Sales</th><th>Revenue</th><th>Your earnings</th><th>This month</th></tr></thead><tbody>{visibleCourses.map(course => <tr key={`${course.id}-${course.currency}`}><th scope="row">{course.courseName}</th><td>{course.salesCount}</td><td>{money(course.revenue, course.currency)}</td><td>{money(course.scholarEarnings, course.currency)}</td><td>{money(course.monthlyEarnings, course.currency)}</td></tr>)}</tbody></table></div> : <p>No course earnings breakdown is available yet. Any recorded totals remain shown above.</p>}

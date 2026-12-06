@@ -10,12 +10,11 @@ export function NigeriaEarningsView({data,ledger,error,onRefresh,onReport,onMore
  ['Total Earnings',ledger?.totalEarningsMinor,'Lifetime recognized earnings'],
  ['This Year',ledger?.thisYearMinor,ledger?.year?`${ledger.year} · Africa/Lagos`:null],
  ['Current Period',ledger?.currentPeriodMinor,ledger?.periodFrom?`${humanDate(ledger.periodFrom)} – ${humanDate(ledger.periodThrough)}`:null],
- ['Carried Forward',ledger?.carriedForwardMinor,'Prior below-threshold cycles only']
+ ['Unpaid Earnings',ledger?.unpaidEarningsMinor,'Outstanding earnings; not all are eligible for payout']
  ]}/>
  {!ledger&&<p role="status">Earnings balances are unavailable. Your recorded earnings are retained.</p>}
- {ledger?.carriedForwardMinor==null&&<p className="earnings-policy">Historical threshold-only carry-forward cannot yet be distinguished reliably from other outstanding earnings.</p>}
  <NextPayout currency="NGN" forecast={data?.forecast} verifiedScheduledDate={data?.nextScheduledDate}/>
- <p className="earnings-policy">Earnings from 1–15 are scheduled for the 25th; 16–month end for the following 10th, adjusted to a Nigerian working day. The ten-calendar-day holding period is separate from the earning period. Ordinary minimum: ₦3,000; smaller eligible balances carry forward. Eligible final settlement on permanent account closure remains subject to verification and restrictions.</p>
+ <p className="earnings-policy">Earnings from 1–15 are scheduled for the 25th; 16–month end for the following 10th, adjusted to a Nigerian working day. The ten-calendar-day holding period is separate from the earning period. No UniClips minimum payout. Mandatory provider limits may delay small transfers; the earnings remain payable. UniClips bears applicable payout transfer fees. Eligible final settlement on permanent account closure remains subject to verification and restrictions.</p>
  {error&&<p role="alert">{error} <button type="button" className="btn btn-link" disabled={busy} onClick={onRefresh}>Try again</button></p>}
  {!data?<p>Payout status and history are currently unavailable.</p>:<>
  {!data.policyApproved&&<p>Payouts are unavailable while the payout policy awaits approval.</p>}
@@ -25,7 +24,7 @@ export function NigeriaEarningsView({data,ledger,error,onRefresh,onReport,onMore
  {data.reservedMinor>0&&<p>{money(data.reservedMinor)} is reserved for pending payouts; uncertain outcomes require review before another attempt.</p>}
 
  {data.reason==='NG_PAYOUT_CALENDAR_COVERAGE_REQUIRED'&&<p>Payout scheduling requires a verified Nigerian holiday calendar.</p>}
- {data.reason==='NG_PAYOUT_BELOW_MINIMUM'&&<p>Your eligible balance is below the ordinary payout minimum and carries forward.</p>}
+ {data.reason==='NG_PAYOUT_PROVIDER_MINIMUM'&&<p>The eligible amount is below the payment provider’s transfer limit and remains payable.</p>}
  {!data.destination&&<p>Register your payout bank details below when you are ready to receive eligible earnings. Bank registration remains optional for teaching.</p>}
  <h4>Payout history</h4>{data.history?.length?<div className="scholar-table-wrap"><table className="table"><thead><tr><th>Recorded date</th><th>Amount</th><th>Payout status</th><th>Scholar payout reference</th></tr></thead><tbody>{data.history.map(p=><tr key={p.id}><td>{humanDate(p.updatedAt||p.createdAt)}</td><td>{money(p.amountMinor)}</td><td>{p.state}{p.bankReceiptState==='confirmed'?' · Bank receipt confirmed':''}</td><td className="scholar-reference">{p.reference}</td></tr>)}</tbody></table></div>:<p>No Nigerian payouts recorded.</p>}
  {data.historyHasMore&&<button type="button" disabled={busy} onClick={onMore}>Load older Nigerian payouts</button>}
