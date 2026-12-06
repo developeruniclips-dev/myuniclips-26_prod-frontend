@@ -3,21 +3,21 @@ import {humanDate} from '../../utils/studentPresentation.mjs';
 import {useEffect,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {formatMoney} from '../../utils/paymentStatus.mjs';
-const money=n=>Number.isSafeInteger(n)?formatMoney(n/100,'NGN'):'Unavailable';
+const money=n=>Number.isSafeInteger(n)?formatMoney(n/100,'NGN'):'Pending verification';
 export function NigeriaEarningsView({data,ledger,error,onRefresh,onReport,onMore,busy}){
  return <section className="bank-panel" aria-labelledby="ng-earnings-title"><h3 id="ng-earnings-title">Nigerian earnings and payouts</h3>
  <EarningsCards currency="NGN" cards={[
- ['Total Earnings',ledger?.totalEarningsMinor,'Lifetime recognized earnings'],
- ['This Year',ledger?.thisYearMinor,ledger?.year?`${ledger.year} · Africa/Lagos`:null],
+ ['Total Earnings',ledger?.totalEarningsMinor,'Lifetime earnings'],
+ ['This Year',ledger?.thisYearMinor,ledger?.year?`${ledger.year}`:null],
  ['Current Period',ledger?.currentPeriodMinor,ledger?.periodFrom?`${humanDate(ledger.periodFrom)} – ${humanDate(ledger.periodThrough)}`:null],
- ['Unpaid Earnings',ledger?.unpaidEarningsMinor,'Outstanding earnings; not all are eligible for payout']
+ ['Unpaid Earnings',ledger?.unpaidEarningsMinor,'Earnings awaiting payment']
  ]}/>
- {!ledger&&<p role="status">Earnings balances are unavailable. Your recorded earnings are retained.</p>}
+ {!ledger&&<p role="status">Earnings are pending verification. Your recorded earnings are retained.</p>}
  <NextPayout currency="NGN" forecast={data?.forecast} verifiedScheduledDate={data?.nextScheduledDate}/>
- <p className="earnings-policy">Earnings from 1–15 are scheduled for the 25th; 16–month end for the following 10th, adjusted to a Nigerian working day. The ten-calendar-day holding period is separate from the earning period. No UniClips minimum payout. Mandatory provider limits may delay small transfers; the earnings remain payable. UniClips bears applicable payout transfer fees. Eligible final settlement on permanent account closure remains subject to verification and restrictions.</p>
+ <p className="earnings-policy">Earnings from 1–15 are scheduled for the 25th; 16–month end for the following 10th, after the ten-day holding period. No UniClips minimum payout. UniClips pays applicable transfer fees.</p>
  {error&&<p role="alert">{error} <button type="button" className="btn btn-link" disabled={busy} onClick={onRefresh}>Try again</button></p>}
- {!data?<p>Payout status and history are currently unavailable.</p>:<>
- {!data.policyApproved&&<p>Payouts are unavailable while the payout policy awaits approval.</p>}
+ {!data?<p>Payout status and history are pending verification.</p>:<>
+ {!data.policyApproved&&<p>Payouts are pending policy approval.</p>}
  {data.disbursementEnabled===false&&<p>Nigerian payouts are not currently enabled. Recorded earnings remain payable under the applicable policy.</p>}
  {data.securityHold&&<p role="alert">A security hold blocks payouts. Contact Support.</p>}
  {(data.reviewRequired||data.financialHeldMinor>0)&&<p role="alert">Some earnings are restricted pending financial review and cannot be paid out.</p>}

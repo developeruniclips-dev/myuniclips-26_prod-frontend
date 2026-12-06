@@ -4,7 +4,7 @@ import axios from 'axios';
 import { formatMoney } from '../../../utils/paymentStatus.mjs';
 import NigeriaPayoutDetails from '../../../components/payouts/NigeriaPayoutDetails';
 import NigeriaEarnings from '../../../components/payouts/NigeriaEarnings';
-export const money = (value, currency = 'EUR') => value == null ? 'Unavailable' : formatMoney(value, currency);
+export const money = (value, currency = 'EUR') => value == null ? 'Pending verification' : formatMoney(value, currency);
 export default function ScholarEarnings({ data, stripe, token, countryCode, hasVideos }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -24,15 +24,15 @@ export default function ScholarEarnings({ data, stripe, token, countryCode, hasV
     <div className="scholar-section-heading"><div><h2 id="scholar-earnings-title">Earnings & Payouts</h2><p>70% for the first 100 sales per course, 50% thereafter.</p></div></div>
     {showNG&&<NigeriaEarnings token={token} ledger={data?.ngLedger}/>}
     {showNG&&<NigeriaPayoutDetails token={token}/>}
-    {!data ? <p role="status">Earnings are unavailable right now. Please refresh to try again.</p> : <>
+    {!data ? <p role="status">Earnings are pending verification. Please try again shortly.</p> : <>
       {showEUR&&<><h3>EUR earnings</h3><EarningsCards currency="EUR" cards={[
-        ['Total Earnings',fi?.totalEarningsMinor,fi?.earningsBasis?.total==='calculated'?'Calculated historical estimate':'Lifetime recognized earnings'],
-        ['This Year',fi?.thisYearMinor,fi?.year?`${fi.year} · Europe/Helsinki${fi.earningsBasis?.year==='calculated'?' · Calculated estimate':''}`:null],
+        ['Total Earnings',fi?.totalEarningsMinor,fi?.earningsBasis?.total==='calculated'?'Calculated historical estimate':'Lifetime earnings'],
+        ['This Year',fi?.thisYearMinor,fi?.year?`${fi.year}${fi.earningsBasis?.year==='calculated'?' · Calculated estimate':''}`:null],
         ['This Month',fi?.thisMonthMinor,fi?.month?new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'Europe/Helsinki'}).format(new Date(fi.month+'-15T12:00:00Z'))+(fi.earningsBasis?.month==='calculated'?' · Calculated estimate':''):null],
-        ['Unpaid Earnings',fi?.unpaidEarningsMinor,'Verified outstanding earnings']
+        ['Unpaid Earnings',fi?.unpaidEarningsMinor,'Earnings awaiting payment']
       ]}/><NextPayout currency="EUR" forecast={fi?.forecast}/>
-      <p className="earnings-policy">Monthly payout on the 10th, or the next Finnish banking day, with a ten-calendar-day holding period. No UniClips minimum payout. UniClips bears applicable payout transfer fees. A Stripe transfer does not confirm bank receipt.</p>
-      {fi?.recognitionReason&&<p role="status">Where marked, historical figures are calculated estimates awaiting recognition review. Unavailable figures require further evidence. These figures do not establish unpaid earnings or a payout amount.</p>}
+      <p className="earnings-policy">Monthly payout on the 10th, after the ten-day holding period. No UniClips minimum payout. UniClips pays applicable transfer fees.</p>
+      {fi?.recognitionReason&&<p role="status">Where marked, historical figures are calculated estimates awaiting recognition review. Figures marked pending verification require further evidence. These figures do not establish unpaid earnings or a payout amount.</p>}
       {hasVideos === false && Number(summary?.totalSales) > 0 && <p className="scholar-note">Your historical sales and earnings are retained. You currently have no uploaded videos.</p>}
       </>}<h3 className="mt-4">Course earnings</h3>
       {visibleCourses?.length ? <div className="scholar-table-wrap"><table className="table"><thead><tr><th>Course</th><th>Sales</th><th>Revenue</th><th>Your earnings</th><th>This month</th></tr></thead><tbody>{visibleCourses.map(course => <tr key={`${course.id}-${course.currency}`}><th scope="row">{course.courseName}</th><td>{course.salesCount}</td><td>{money(course.revenue, course.currency)}</td><td>{money(course.scholarEarnings, course.currency)}</td><td>{money(course.monthlyEarnings, course.currency)}</td></tr>)}</tbody></table></div> : <p>No course earnings breakdown is available yet. Any recorded totals remain shown above.</p>}
@@ -43,6 +43,6 @@ export default function ScholarEarnings({ data, stripe, token, countryCode, hasV
     </div>}
     {error && <p role="alert" className="text-danger">{error}</p>}
     {showEUR&&<><h3 className="mt-4">Historical transfers</h3>
-    {!data ? <p>Payout history is currently unavailable.</p> : data.payoutHistory?.length ? <div className="scholar-table-wrap"><table className="table"><thead><tr><th>Date</th><th>Amount</th><th>Recorded status</th><th>Transfer reference</th></tr></thead><tbody>{data.payoutHistory.map(payout => <tr key={payout.id}><td>{new Date(payout.date).toLocaleDateString()}</td><td>{Number(payout.amount).toFixed(2)} {payout.currency.toUpperCase()}</td><td>{payout.status}</td><td className="scholar-reference">{payout.stripeTransferId || '—'}</td></tr>)}</tbody></table></div> : <p>No transfers recorded yet. A recorded Stripe transfer does not confirm bank receipt.</p>}
+    {!data ? <p>Payment history is pending verification.</p> : data.payoutHistory?.length ? <div className="scholar-table-wrap"><table className="table"><thead><tr><th>Date</th><th>Amount</th><th>Recorded status</th><th>Transfer reference</th></tr></thead><tbody>{data.payoutHistory.map(payout => <tr key={payout.id}><td>{new Date(payout.date).toLocaleDateString()}</td><td>{Number(payout.amount).toFixed(2)} {payout.currency.toUpperCase()}</td><td>{payout.status}</td><td className="scholar-reference">{payout.stripeTransferId || '—'}</td></tr>)}</tbody></table></div> : <p>No transfers recorded yet. A recorded Stripe transfer does not confirm bank receipt.</p>}
 </>}  </section>;
 }
