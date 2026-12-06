@@ -14,7 +14,7 @@ export function NigeriaEarningsView({data,ledger,error,onRefresh,onReport,onMore
  ]}/>
  {!ledger&&<p role="status">Earnings balances are unavailable. Your recorded earnings are retained.</p>}
  {ledger?.carriedForwardMinor==null&&<p className="earnings-policy">Historical threshold-only carry-forward cannot yet be distinguished reliably from other outstanding earnings.</p>}
- <NextPayout currency="NGN" forecast={data?.forecast}/>
+ <NextPayout currency="NGN" forecast={data?.forecast} verifiedScheduledDate={data?.nextScheduledDate}/>
  <p className="earnings-policy">Earnings from 1–15 are scheduled for the 25th; 16–month end for the following 10th, adjusted to a Nigerian working day. The ten-calendar-day holding period is separate from the earning period. Ordinary minimum: ₦3,000; smaller eligible balances carry forward. Eligible final settlement on permanent account closure remains subject to verification and restrictions.</p>
  {error&&<p role="alert">{error} <button type="button" className="btn btn-link" disabled={busy} onClick={onRefresh}>Try again</button></p>}
  {!data?<p>Payout status and history are currently unavailable.</p>:<>

@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {scheduledPayoutDate as date} from '../src/utils/payoutSchedule.mjs';
+const at=s=>new Date(s);
+test('NG previous second-half cycle is scheduled for the upcoming 10th',()=>assert.equal(date('NGN',{at:at('2026-12-06T12:00Z')}),'2026-12-10'));
+test('NG upcoming 25th applies after the 10th',()=>assert.equal(date('NGN',{at:at('2026-12-16T12:00Z')}),'2026-12-25'));
+test('NG nominal dates include the scheduled local day',()=>{for(const day of [10,25])assert.equal(date('NGN',{at:at(`2026-12-${day}T12:00Z`)}),`2026-12-${day}`);});
+test('NG next month and year rollover',()=>assert.equal(date('NGN',{at:at('2026-12-26T12:00Z')}),'2027-01-10'));
+test('FI monthly 10th, including next month rollover',()=>{assert.equal(date('EUR',{at:at('2026-12-06T12:00Z')}),'2026-12-10');assert.equal(date('EUR',{at:at('2026-12-11T12:00Z')}),'2027-01-10');});
+test('market timezone, rather than UTC date, determines next nominal cycle',()=>{assert.equal(date('NGN',{at:at('2026-12-10T23:30Z')}),'2026-12-25');assert.equal(date('EUR',{at:at('2026-12-10T22:30Z')}),'2027-01-10');});
+test('Helsinki summer time and leap-year rollover',()=>{assert.equal(date('EUR',{at:at('2028-07-10T21:30Z')}),'2028-08-10');assert.equal(date('NGN',{at:at('2028-02-29T12:00Z')}),'2028-03-10');});
+test('verified adjusted cycle overrides nominal date, including previous nominal cycle',()=>assert.equal(date('NGN',{at:at('2026-01-11T12:00Z'),verifiedDate:'2026-01-12'}),'2026-01-12'));
+test('invalid verified dates fall back to nominal without inventing holidays',()=>{for(const verifiedDate of ['invalid','2026-02-30','2026-12-10T12:00Z'])assert.equal(date('EUR',{at:at('2026-12-06T12:00Z'),verifiedDate}),'2026-12-10');});
+test('unsupported market has no invented schedule',()=>assert.equal(date('USD'),null));
