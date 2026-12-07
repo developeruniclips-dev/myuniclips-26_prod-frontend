@@ -310,7 +310,7 @@ function VideoUploadPage() {
 
             <Form.Group className="mb-4">
               <Form.Check
-                type="checkbox"
+                type="checkbox" required aria-required="true"
                 id="upload-scholar-terms-checkbox"
                 checked={Boolean(termsAccepted)}
                 onChange={() => setShowTermsModal(true)}

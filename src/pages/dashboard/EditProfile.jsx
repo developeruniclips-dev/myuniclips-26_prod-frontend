@@ -304,6 +304,7 @@ function EditProfile() {
                 isInvalid={!!validationErrors.email}
                 required
               />
+              <Form.Text>To change your registered email, contact <a href="mailto:support@myuniclips.com">support@myuniclips.com</a> or <a href="/support">UniClips Support</a>. Identity and new-address ownership must be verified.</Form.Text>
               <Form.Control.Feedback type="invalid">
                 {validationErrors.email}
               </Form.Control.Feedback>

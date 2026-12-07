@@ -22,6 +22,7 @@ export function useResource(path) {
   const [state, setState] = useState({ loading: true, data: null, error: '' });
   const [revision, setRevision] = useState(0);
   const reload = () => setRevision(value => value + 1);
+  useEffect(()=>{const refresh=()=>setRevision(v=>v+1);window.addEventListener('uniclips-support-updated',refresh);return()=>window.removeEventListener('uniclips-support-updated',refresh);},[]);
   useEffect(() => {
     let active = true;
     setState({ loading: true, data: null, error: '' });

@@ -84,4 +84,5 @@ html {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--primary-dark);
-}
+}/* Required checkbox indicators; optional controls remain unmarked. */
+.form-check:has(input[type="checkbox"][required]) .form-check-label::after, label:has(> input[type="checkbox"][required])::after { content: " *"; color: #b42318; font-weight: 700; }

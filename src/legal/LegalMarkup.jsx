@@ -1,0 +1,6 @@
+import React from 'react';
+// Render the limited document syntax as React text nodes; never execute HTML.
+function inline(text){return text.split(/(\*\*[^*]+\*\*)/).map((part,i)=>part.startsWith('**')?<strong key={i}>{part.slice(2,-2)}</strong>:part);}
+export const documentName=id=>({learner:'Learner Terms and Conditions',scholar:'Scholar Terms and Agreement',earnings:'Earnings and Payout Policy',privacy:'Privacy Policy',cookies:'Cookie Policy'}[id]||'Agreement');
+export const legalDate=value=>value?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(value)):'Not recorded';
+export function LegalMarkup({text}){const blocks=[];let list=[];const flush=()=>{if(list.length){blocks.push(<ul key={blocks.length}>{list.map((line,i)=><li key={i}>{inline(line)}</li>)}</ul>);list=[];}};for(const line of text.split('\n')){if(line.startsWith('- ')){list.push(line.slice(2));continue;}flush();if(!line.trim())continue;const heading=/^(?:#{1,3} (.+)|\*\*(\d+\. .+)\*\*)$/.exec(line);blocks.push(heading?<h3 key={blocks.length}>{heading[1]||heading[2]}</h3>:<p key={blocks.length}>{inline(line)}</p>);}flush();return <div className="legal-document">{blocks}</div>;}

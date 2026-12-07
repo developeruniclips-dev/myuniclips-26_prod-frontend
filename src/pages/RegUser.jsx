@@ -157,7 +157,7 @@ function RegisterPage() {
 
                 <Form.Group className="mb-3">
                   <Form.Check
-                    type="checkbox"
+                    type="checkbox" required aria-required="true"
                     id="terms-checkbox"
                     checked={termsAccepted}
                     onChange={e=>setTermsAccepted(e.target.checked)}

@@ -41,7 +41,7 @@ export default function NigeriaPayoutDetails({token,replacementCaseId}){
      <button disabled={busy}>Verify bank account</button>
     </form>:<div>
      <h4>Confirm your payout destination</h4><p>{resolved.bankName}<br/><strong>{resolved.accountName}</strong><br/>Account ending {resolved.accountLast4}</p>
-     <label className="bank-check"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>I confirm that I want to use this account to receive UniClips payouts.</label>
+     <label className="bank-check"><input type="checkbox" required aria-required="true" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>I confirm that I want to use this account to receive UniClips payouts.</label>
      <button disabled={busy||!confirmed} onClick={()=>act(async()=>{
       await api('/confirm',{proof,challengeId:resolved.challengeId,...(replacementCaseId?{replacementCaseId}:{}),confirmation:'USE THIS ACCOUNT FOR UNICLIPS PAYOUTS'});
       close();setNotice('Payout account saved. A confirmation email is being sent to your account email. Earnings remain held.');await refresh();
