@@ -9,7 +9,7 @@ import {useLegalDocument} from "../legal/LegalDocument";
 
 function RegisterPage() {
   const navigate = useNavigate();const [query]=useSearchParams();const intent=courseIntent(query.get('returnTo'));
-  const {doc:accountRules}=useLegalDocument('learner');
+  const {doc:accountRules,error:termsError,retry:retryTerms}=useLegalDocument('learner');
   const [operationId]=useState(()=>crypto.randomUUID());
   const [fname, setFname] = useState("");
   const [lname, setLname] = useState("");
@@ -42,7 +42,7 @@ function RegisterPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    if(!termsAccepted||!accountRules){setModalMessage('Please review and agree to the account rules.');setShowModal(true);return;}
+    if(!termsAccepted||!accountRules){setModalSuccess(false);setModalMessage(!termsAccepted?'Please review and agree to the account rules.':'Account terms have not loaded. Check your connection, then use Retry account terms below the checkbox.');setShowModal(true);return;}
 
     // Validate password strength
     const passwordErrors = validatePassword(password);
@@ -72,13 +72,14 @@ function RegisterPage() {
     try {
       await axios.post(
         `${import.meta.env.VITE_API_URL || "http://localhost:3001/api"}/auth`,
-        payload
+        payload,
+        {timeout:30000}
       );
       setModalMessage("Registration successful!");
       setModalSuccess(true);
       setShowModal(true);
     } catch (err) {
-      setModalMessage(err.response?.data?.message || "Something went wrong");
+      setModalMessage(err.response?.data?.message || 'We could not confirm registration. Check your connection and try signing in before submitting again.');
       setModalSuccess(false);
       setShowModal(true);
     } finally {
@@ -98,7 +99,7 @@ function RegisterPage() {
     >
       <Row>
         <Col md={12}>
-          <Card style={{ width: "25rem" }}>
+          <Card style={{ width: "25rem", maxWidth:"100%" }}>
             <Card.Body>
               <Card.Title>Create Account</Card.Title>
               <Form onSubmit={handleSubmit}><p>By creating an account, you agree to our <a href="/account-rules" target="_blank" rel="noreferrer">basic account and acceptable-use rules</a>. Please read our <a href="/privacy-policy">Privacy Policy</a>.</p>
@@ -176,7 +177,9 @@ function RegisterPage() {
                   />
                 </Form.Group>
 
-                <Button type="submit" disabled={loading||!termsAccepted||!accountRules}>
+                {!accountRules&&<div id="registration-terms-state" className="mb-3" role={termsError?'alert':'status'} aria-live="polite"><p className="mb-2">{termsError||'Loading account terms. Registration requires these terms to load.'}</p><Button type="button" variant="outline-primary" onClick={retryTerms}>Retry account terms</Button></div>}
+                {!termsAccepted&&<p className="text-muted small">Check the required age and account terms box above to register.</p>}
+                <Button type="submit" disabled={loading||!termsAccepted} aria-describedby={!accountRules?'registration-terms-state':undefined}>
                   {loading ? "Registering..." : "Register"}
                 </Button>
               </Form>
