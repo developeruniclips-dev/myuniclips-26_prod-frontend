@@ -19,6 +19,7 @@ function VideoUploadPage() {
   const MAX_VIDEOS_PER_SUBJECT = limits?.maxVideos;
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const replaceId=searchParams.get('replace_video_id');
 
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
@@ -39,7 +40,8 @@ function VideoUploadPage() {
   const [legalOperation,setLegalOperation]=useState(()=>crypto.randomUUID());
   const [showTermsModal, setShowTermsModal] = useState(false);
   const [workflow,setWorkflow]=useState(null);
-  useEffect(()=>{let active=true;setWorkflow(null);if(subjectId&&user?.token)axios.get(`${import.meta.env.VITE_API_URL||'http://localhost:3001/api'}/videos/scholar/courses/${subjectId}`,{headers:{Authorization:`Bearer ${user.token}`}}).then(r=>{if(active)setWorkflow(r.data);}).catch(()=>{if(active)setError('Unable to verify course editing permission. Refresh before uploading.');});return()=>{active=false;};},[subjectId,user?.token]);
+  const selectedCount=workflow?.videos?.length ?? videoCounts[subjectId] ?? 0;
+  useEffect(()=>{let active=true;setWorkflow(null);if(subjectId&&user?.token)axios.get(`${import.meta.env.VITE_API_URL||'http://localhost:3001/api'}/videos/scholar/courses/${subjectId}`,{headers:{Authorization:`Bearer ${user.token}`}}).then(r=>{if(active){setWorkflow(r.data);setVideoCounts(counts=>({...counts,[subjectId]:r.data.videos.length}));if(replaceId){const lesson=r.data.videos.find(v=>String(v.id)===replaceId);if(lesson&&r.data.workflow?.isEditDraft){setTitle(lesson.title);setDescription(lesson.description);setSequenceIndex(String(lesson.sequence_index));}else setError('Replacement lesson is unavailable. Return to Manage Course.');}}}).catch(()=>{if(active)setError('Unable to verify course editing permission. Refresh before uploading.');});return()=>{active=false;};},[subjectId,user?.token]);
 
   // Fetch scholar's subjects
   useEffect(() => {
@@ -146,7 +148,7 @@ function VideoUploadPage() {
       return;
     }
 
-    if (!limits || !videosLoaded || (videoCounts[subjectId] || 0) >= limits.maxVideos) {
+    if (!limits || !videosLoaded || (!replaceId&&(workflow?.videos?.length ?? videoCounts[subjectId] ?? 0) >= limits.maxVideos)) {
       setError('Upload limits or course content are unavailable, or this course is full. Please refresh.');
       return;
     }
@@ -167,7 +169,7 @@ function VideoUploadPage() {
       formData.append("subjectId", subjectId);
 
       const response=await axios.post(
-        `${import.meta.env.VITE_API_URL || "http://localhost:3001/api"}/videos?subjectId=${encodeURIComponent(subjectId)}`,
+        `${import.meta.env.VITE_API_URL || "http://localhost:3001/api"}/videos?subjectId=${encodeURIComponent(subjectId)}${replaceId?`&replaceVideoId=${encodeURIComponent(replaceId)}`:''}`,
         formData,
         {
           onUploadProgress:event=>setProgress(previous=>uploadProgress(event,previous)),
@@ -252,17 +254,18 @@ function VideoUploadPage() {
               <Form.Select
                 value={subjectId}
                 onChange={(e) => setSubjectId(e.target.value)}
+                disabled={Boolean(replaceId)}
                 required
                 className="py-2"
               >
                 {subjects.map((subject) => {
-                  const count = videosLoaded ? (videoCounts[subject.subject_id] || 0) : null;
+                  const count = videosLoaded ? (String(subject.subject_id)===String(subjectId)?selectedCount:(videoCounts[subject.subject_id] || 0)) : null;
                   const remaining = limits && videosLoaded ? MAX_VIDEOS_PER_SUBJECT - count : 0;
                   return (
                     <option
                       key={subject.id}
                       value={subject.subject_id}
-                      disabled={remaining <= 0}
+                      disabled={!replaceId && remaining <= 0}
                     >
                       {subject.subject_name} - {subject.degree} ({count ?? '...'}/{MAX_VIDEOS_PER_SUBJECT ?? '...'} videos)
                     </option>
@@ -271,15 +274,15 @@ function VideoUploadPage() {
               </Form.Select>
               {subjectId && limits && videosLoaded && (
                 <div className="mt-2">
-                  {(videoCounts[subjectId] || 0) >= MAX_VIDEOS_PER_SUBJECT ? (
+                  {selectedCount >= MAX_VIDEOS_PER_SUBJECT ? (
                     <Badge bg="danger">
                       <i className="bi bi-exclamation-triangle me-1"></i>
-                      Maximum videos reached for this subject
+                      {replaceId?'Replacing an existing lesson; no additional slot needed':'Maximum videos reached for this subject'}
                     </Badge>
                   ) : (
                     <Badge bg="info">
                       <i className="bi bi-info-circle me-1"></i>
-                      {MAX_VIDEOS_PER_SUBJECT - (videoCounts[subjectId] || 0)} video slots remaining
+                      {MAX_VIDEOS_PER_SUBJECT - selectedCount} video slots remaining
                     </Badge>
                   )}
                 </div>
@@ -299,7 +302,7 @@ function VideoUploadPage() {
                 style={{ cursor: 'not-allowed' }}
               />
               <Form.Text className="text-muted">
-                Added after existing lessons. You can reorder lessons in Manage Course before approval. Lesson 1 is always free.
+                {replaceId?'Replaces only this lesson in your private revision. The approved video stays available until review.':'Added after existing lessons. You can move it to any position in Manage Course before approval. Lesson 1 is always free.'}
               </Form.Text>
             </Form.Group>
 
@@ -334,7 +337,7 @@ function VideoUploadPage() {
                 type="submit"
                 variant="primary"
                 size="lg"
-                disabled={uploading || !canEditCourse(workflow) || !termsAccepted || !limits || !videosLoaded || !file || (videoCounts[subjectId] || 0) >= MAX_VIDEOS_PER_SUBJECT}
+                disabled={uploading || !canEditCourse(workflow) || !termsAccepted || !limits || !videosLoaded || !file || (!replaceId && (workflow?.videos?.length ?? videoCounts[subjectId] ?? 0) >= MAX_VIDEOS_PER_SUBJECT)}
                 className="py-3 fw-semibold"
                 style={{ borderRadius: '10px' }}
               >
