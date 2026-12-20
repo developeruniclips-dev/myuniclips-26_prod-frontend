@@ -40,7 +40,25 @@ test('new and future course covers use the public image endpoint with only UniCl
  assert.equal(courseCover(9999,51,200,api+'/'),api+'/videos/covers/9999/51');
  assert.equal(courseCover(3841,50,undefined,api),api+'/videos/covers/3841/50');
  assert.equal(courseCover(1478,18,23,api),courseCover(1478,18,23));
- assert.equal(courseCover(1478,18,24,api),'/course-fallback.svg');
+ assert.equal(courseCover(1478,18,24,api),api+'/videos/covers/1478/18');
  for(const base of ['javascript:alert(1)','http://untrusted.invalid/api','https://user:password@example.invalid/api','https://example.invalid/api?secret=1','https://example.invalid/api#token'])assert.equal(courseCover(3841,50,88,base),'/course-fallback.svg');
  for(const ids of [[0,50],['3841/../../admin',50],[3841,'50?x=1'],[2147483648,50],['03841',50]])assert.equal(courseCover(...ids,undefined,api),'/course-fallback.svg');
+});
+
+test('approved first-lesson insertion or reordering refreshes a previously bundled course through the authorized image endpoint',()=>{
+ const api='https://nyuniclips-26-prod-backend.onrender.com/api';
+ for(const [subject,scholar,oldFirst,newFirst] of [[2308,30,74,91],[1439,25,49,100],[1478,18,23,24]]){
+  const original=courseCover(subject,scholar,oldFirst,api);
+  assert.match(original,/^\/course-covers\//);
+  const changed=courseCover(subject,scholar,newFirst,api);
+  assert.equal(changed,api+'/videos/covers/'+subject+'/'+scholar);
+  assert.notEqual(changed,original);
+  assert.notEqual(changed,'/course-fallback.svg');
+  assert.equal(courseCover(String(subject),String(scholar),String(newFirst),api),changed);
+ }
+});
+
+test('a stale bundled first lesson does not bypass API validation or disclose provider identifiers',()=>{
+ for(const api of ['javascript:alert(1)','https://user:password@example.invalid/api','https://example.invalid/api?secret=1'])assert.equal(courseCover(2308,30,91,api),'/course-fallback.svg');
+ assert.equal(courseCover(2308,30,91,undefined),'/course-fallback.svg');
 });

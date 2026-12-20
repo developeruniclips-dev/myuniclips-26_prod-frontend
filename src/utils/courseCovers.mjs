@@ -33,8 +33,9 @@ const covers = {
 export function courseCover(subjectId, scholarId, firstLessonId, api = import.meta.env ? import.meta.env.VITE_API_URL || 'http://localhost:3001/api' : undefined) {
   if (![subjectId, scholarId].every(id => /^(?:[1-9][0-9]{0,9})$/.test(String(id)) && Number(id) <= 2147483647)) return '/course-fallback.svg';
   const cover = covers[String(subjectId) + '-' + String(scholarId)];
-  if (cover) return firstLessonId !== undefined && String(firstLessonId) !== String(cover.firstLessonId) ? '/course-fallback.svg' : cover.image;
+  if (cover && (firstLessonId === undefined || String(firstLessonId) === String(cover.firstLessonId))) return cover.image;
   // The API authorizes the currently published first lesson on every image read.
+  // An inserted/reordered first lesson needs a fresh cover, not the bundled snapshot.
   // Existing bundled covers retain their exact original paths and bytes.
   try {
     if (typeof api !== 'string') return '/course-fallback.svg';
