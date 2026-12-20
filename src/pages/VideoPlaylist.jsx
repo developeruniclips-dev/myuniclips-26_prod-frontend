@@ -1,4 +1,5 @@
 import ScholarAvatar from '../components/ScholarAvatar';
+import CourseCoverImage from '../components/CourseCoverImage';
 import {authHref} from '../utils/courseIntent.mjs';
 import { pagedGet } from '../utils/pagedCollection.mjs';
 import React, { useState, useEffect } from "react";
@@ -226,7 +227,7 @@ function VideoPlaylist() {
             >
               {/* Thumbnail */}
               <div style={{ position: 'relative' }}>
-                <Card.Img
+                <CourseCoverImage as={Card.Img}
                   variant="top"
                   src={course.thumbnailUrl}
                   alt={course.subjectName}

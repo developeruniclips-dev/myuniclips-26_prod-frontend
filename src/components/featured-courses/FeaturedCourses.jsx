@@ -1,5 +1,6 @@
 import {authHref} from '../../utils/courseIntent.mjs';
 import ScholarAvatar from '../ScholarAvatar';
+import CourseCoverImage from '../CourseCoverImage';
 import { pagedGet } from '../../utils/pagedCollection.mjs';
 // src/components/FeaturedCourses.jsx
 import { useState, useEffect } from "react";
@@ -96,7 +97,7 @@ function FeaturedCourses() {
                   height: '180px'
                 }}
               >
-                <img 
+                <CourseCoverImage
                   src={courseCover(course.subject_id, course.scholar_user_id, course.firstVideo.id)}
                   alt={course.subject_name}
                   style={{ 

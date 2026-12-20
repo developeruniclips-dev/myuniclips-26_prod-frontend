@@ -1,4 +1,5 @@
 import ScholarAvatar from '../components/ScholarAvatar';
+import CourseCoverImage from '../components/CourseCoverImage';
 import {checkoutExplanation,supportHref} from '../utils/workflowHelp.mjs';
 import {selectedCourse} from '../utils/selectedCourse.mjs';
 import {privacyPlayer} from '../legal/cookies.mjs';
@@ -483,7 +484,7 @@ function CourseDetail() {
                     overflow: 'hidden'
                   }}
                 >
-                  <img
+                  <CourseCoverImage
                     src={courseCover(subjectId, scholarId, videos[0]?.id)}
                     alt={videos[0]?.title || 'Course Preview'}
                     style={{
