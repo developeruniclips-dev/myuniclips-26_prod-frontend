@@ -29,7 +29,8 @@ export default function ScholarEarnings({ data, stripe, token, countryCode, hasV
         ['Total Earnings',fi?.totalEarningsMinor,fi?.earningsBasis?.total==='calculated'?'Calculated historical estimate':'Lifetime earnings'],
         ['This Year',fi?.thisYearMinor,fi?.year?`${fi.year}${fi.earningsBasis?.year==='calculated'?' · Calculated estimate':''}`:null],
         ['This Month',fi?.thisMonthMinor,fi?.month?new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'Europe/Helsinki'}).format(new Date(fi.month+'-15T12:00:00Z'))+(fi.earningsBasis?.month==='calculated'?' · Calculated estimate':''):null],
-        ['Unpaid Earnings',fi?.unpaidEarningsMinor,'Earnings awaiting payment']
+        ['Unpaid Earnings',fi?.unpaidEarningsMinor,'Earnings awaiting payment'],
+        ['Total Paid',null,'An independently reconciled EUR paid total is pending verification']
       ]}/><NextPayout currency="EUR" forecast={fi?.forecast}/>
       <p className="earnings-policy">Monthly payout on the 10th, after the ten-day holding period. No UniClips minimum payout. UniClips pays applicable transfer fees.</p>
       {fi?.recognitionReason&&<p role="status">Where marked, historical figures are calculated estimates awaiting recognition review. Figures marked pending verification require further evidence. These figures do not establish unpaid earnings or a payout amount.</p>}
