@@ -8,8 +8,10 @@ import VideoMetadataFields, { metadataError } from './components/VideoMetadataFi
 import ReviewPlayer from '../../components/ReviewPlayer';
 import CourseSubmissionModal from '../../components/CourseSubmissionModal';
 import {canEditCourse,workflowLabel} from '../../utils/reviewReadiness.mjs';
+import PromotionButton,{usePromotionalCourses} from './components/PromotionButton';
 
 export default function ManageCourse() {
+  const promotion=usePromotionalCourses();
   const { subjectId } = useParams();
   const location=useLocation();
   const { user } = useAuth();
@@ -67,6 +69,7 @@ export default function ManageCourse() {
   }
   async function submit(){if(submitPending.current)return;submitPending.current=true;setEditing(null);try{const saved=await mutate(()=>axios.post(`${api}/videos/scholar/courses/${subjectId}/submit`,{},config),'Course submitted for review. Editing is now locked.');if(saved){setSubmitting(false);document.getElementById('course-workflow-status')?.focus();}}finally{submitPending.current=false;}}
   return <div className="scholar-workspace"><main className="scholar-shell">
+    <section className="scholar-section" aria-label="Promote your course"><PromotionButton subjectId={subjectId} state={promotion} explain/></section>
     <Link className="btn btn-outline-primary mb-4" to="/scholar-dashboard">← Scholar Dashboard</Link>
     {error && <p role="alert" className="alert alert-danger">{error}</p>}
     {notice && <p role="status" className="alert alert-success">{notice}</p>}

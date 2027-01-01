@@ -1,4 +1,5 @@
 import { Route, Routes, useLocation } from "react-router-dom";
+import {lazy,Suspense} from 'react';
 import "./App.css";
 import FeaturedCourses from "./components/featured-courses/FeaturedCourses";
 import Hero from "./components/hero/Hero";
@@ -33,6 +34,7 @@ import WatchVideo from "./pages/WatchVideo.jsx";
 import PlaylistPage from "./pages/PlayListPage.jsx";
 import EditProfile from "./pages/dashboard/EditProfile.jsx";
 import CourseDetail from "./pages/CourseDetail.jsx";
+const PromotionStudio=lazy(()=>import('./pages/dashboard/PromotionStudio'));
 import MyLibrary from "./pages/MyLibrary.jsx";
 import PrivacyPolicy from "./pages/PrivacyPolicy.jsx";
 import { HomeSEO, ScholarsSEO, CoursesSEO, AboutSEO, LoginSEO, LibrarySEO } from "./components/SEO";
@@ -138,6 +140,7 @@ function App() {
           <Route path="/become-scholar" element={<><BecomeScholar /><Footer /></>} />
           <Route path="/create-course" element={<ProtectedRoute roles={["Scholar"]}><NewCourse /></ProtectedRoute>} />
           <Route path="/manage-course/:subjectId" element={<ProtectedRoute roles={["Scholar"]}><ManageCourse /></ProtectedRoute>} />
+          <Route path="/promote-course/:subjectId" element={<ProtectedRoute roles={["Scholar"]}><Suspense fallback={<p role="status">Loading promotion studio…</p>}><PromotionStudio /></Suspense></ProtectedRoute>} />
           <Route path="register" element={<><RegisterPage /><Footer /></>} />
           <Route path="/all-videos" element={<><VideoPlaylist /><Footer /></>} />
           <Route path="/my-library" element={<><LibrarySEO /><MyLibrary /><Footer /></>} />

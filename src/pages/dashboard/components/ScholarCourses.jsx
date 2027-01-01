@@ -3,12 +3,14 @@ import { formatMoney } from '../../../utils/paymentStatus.mjs';
 import { Link } from 'react-router-dom';
 import { BookOpen, Plus, ArrowUpRight } from 'lucide-react';
 import {workflowLabel} from '../../../utils/reviewReadiness.mjs';
+import PromotionButton,{usePromotionalCourses} from './PromotionButton';
 
 export function courseStatus(course, videos) {
   if (!Number(course.approved)) return 'Application pending';
   return workflowLabel(course.workflow_state);
 }
 export default function ScholarCourses({ courses, videos, limits, earnings, error, onRemove, removing,countryCode }) {
+  const promotion=usePromotionalCourses();
   return <section className="scholar-section" aria-labelledby="scholar-courses-title">
     <div className="scholar-section-heading"><div><h2 id="scholar-courses-title">My UniClips Courses</h2><p>Create, prepare and share your next lesson.</p></div>
       <Link to="/create-course" className="btn btn-outline-primary"><Plus size={17} /> Teach a New Course</Link></div>
@@ -25,6 +27,7 @@ export default function ScholarCourses({ courses, videos, limits, earnings, erro
             {sales.map(s=><span key={s.currency}>{financialMoney(s.scholarEarnings,s.currency)} earned</span>)}</div>
           {limits && lessons && <progress max={limits.maxVideos} value={lessons.length} aria-label="Video slots used" />}
           {Number(course.approved) === 1 ? <Link className="btn btn-primary" to={`/manage-course/${course.subject_id}`}>Manage Course <ArrowUpRight size={16} /></Link> : <p className="mb-0 small">Your application is awaiting admin approval.</p>}
+          <PromotionButton subjectId={course.subject_id} state={promotion}/>
           {course.id && lessons?.length === 0 && Number(course.sales_count) === 0 && <button className="btn btn-sm btn-link text-secondary align-self-start px-0" disabled={removing} onClick={() => onRemove(course)}>Remove empty application</button>}
         </article>;
       })}</div>}
